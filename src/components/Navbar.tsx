@@ -40,13 +40,13 @@ export function Navbar() {
             <BromoteMark className="h-7 w-7" color="var(--ink)" />
           </NavLink>
         </div>
-        <div className="hidden flex-1 items-center justify-center gap-8 sm:flex">
+        <div className="hidden flex-none items-center justify-center gap-6 lg:flex">
           {LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `text-[13.5px] font-medium transition-colors duration-200 hover:text-[var(--ink)] ${
+                `shrink-0 whitespace-nowrap text-[13.5px] font-medium transition-colors duration-200 hover:text-[var(--ink)] ${
                   isActive ? "text-[var(--ink)]" : "text-[var(--ink)]/70"
                 }`
               }
@@ -58,19 +58,19 @@ export function Navbar() {
             href={X_URL}
             target="_blank"
             rel="noreferrer"
-            className="text-[13.5px] font-medium text-[var(--ink)]/70 transition-colors duration-200 hover:text-[var(--ink)]"
+            className="shrink-0 whitespace-nowrap text-[13.5px] font-medium text-[var(--ink)]/70 transition-colors duration-200 hover:text-[var(--ink)]"
           >
             Follow us on X
           </a>
         </div>
         <div className="flex flex-none items-center justify-end gap-2 sm:flex-1 sm:gap-3">
-          <p className="hidden whitespace-nowrap text-right font-serif text-[13px] italic text-[var(--ink)]/80 sm:block">
+          <p className="hidden whitespace-nowrap text-right font-serif text-[13px] italic text-[var(--ink)]/80 lg:block">
             Built by founders, for founders.
           </p>
           <ThemeToggle />
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink)] sm:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink)] lg:hidden"
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
@@ -89,7 +89,7 @@ export function Navbar() {
       </p>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] sm:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="flex items-center justify-between px-6 pt-5">
             <NavLink to="/" aria-label="Bromote home" onClick={() => setOpen(false)}>
               <BromoteMark className="h-7 w-7" color="var(--ink)" />
