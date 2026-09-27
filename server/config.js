@@ -55,11 +55,18 @@ function parseTiers(raw) {
 
 export const config = {
   port: num("PORT", 3000),
+  host: str("HOST", str("NODE_ENV", "development") === "production" ? "127.0.0.1" : "0.0.0.0"),
   nodeEnv: str("NODE_ENV", "development"),
   isProd: str("NODE_ENV", "development") === "production",
 
   sessionSecret: str("SESSION_SECRET", ""),
-  databasePath: str("DATABASE_URL", str("SQLITE_PATH", "./data/bromote.db")),
+  // Production: postgresql://... (Neon). Dev/test: ./data/bromote.db or :memory:.
+  databaseUrl: str("DATABASE_URL", str("SQLITE_PATH", "./data/bromote.db")),
+  get databasePath() {
+    return this.databaseUrl;
+  },
+  isPostgres: /^postgres(ql)?:\/\//i.test(str("DATABASE_URL", "")),
+  dbPoolMax: num("DATABASE_POOL_MAX", 10),
 
   xClientId: str("X_CLIENT_ID", ""),
   xClientSecret: str("X_CLIENT_SECRET", ""),
@@ -83,6 +90,7 @@ export const config = {
   ),
 
   frontendUrl: str("FRONTEND_URL", "http://localhost:5173"),
+  appUrl: str("APP_URL", str("NODE_ENV", "development") === "production" ? "https://bromote.app" : "http://localhost:5173"),
   cookieName: "bromote_sid",
   sessionDays: num("SESSION_DAYS", 30),
 };

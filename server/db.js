@@ -6,6 +6,10 @@ import { nowIso } from "./crypto.js";
 
 let db = null;
 
+export function isPostgresUrl(url = config.databaseUrl) {
+  return /^postgres(ql)?:\/\//i.test(String(url || ""));
+}
+
 const SCHEMA = `
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
@@ -89,11 +93,13 @@ CREATE TABLE IF NOT EXISTS credit_transactions (
 CREATE INDEX IF NOT EXISTS idx_tx_user ON credit_transactions(user_id);
 `;
 
-export function openDatabase(dbPath = config.databasePath) {
-  // Allow DATABASE_URL to be a file path (sqlite). Strip file: prefix if present.
+// ---------------------------------------------------------------------------
+// SQLite backend (dev + tests). Synchronous better-sqlite3 API, unchanged.
+// ---------------------------------------------------------------------------
+
+function openSqliteDatabase(dbPath) {
   let file = String(dbPath || "./data/bromote.db");
   if (file.startsWith("file:")) file = file.slice(5);
-  // Support in-memory for tests.
   if (file !== ":memory:") {
     const dir = path.dirname(path.resolve(file));
     fs.mkdirSync(dir, { recursive: true });
@@ -103,10 +109,150 @@ export function openDatabase(dbPath = config.databasePath) {
   database.pragma("foreign_keys = ON");
   database.exec(SCHEMA);
   seedPool(database);
+  database.isPostgres = false;
+  database.withTransaction = (fn) => {
+    // SQLite is single-connection: run the (sync) body directly.
+    // awardGenesisSqlite wraps itself in database.transaction() for atomicity.
+    return fn(database);
+  };
+  database.closeDb = () => database.close();
   return database;
 }
 
+// ---------------------------------------------------------------------------
+// PostgreSQL backend (production — Neon). Async pg pool with a
+// `prepare()`-shaped façade so application code stays uniform:
+//   await database.prepare("SELECT ... WHERE id = ?").get(id)
+// `?` placeholders are translated to $1, $2, … for pg.
+// ---------------------------------------------------------------------------
+
+function translatePlaceholders(sql) {
+  let i = 0;
+  return String(sql).replace(/\?/g, () => `$${(i += 1)}`);
+}
+
+function normalizePgRow(row) {
+  if (!row || typeof row !== "object") return row;
+  // pg returns TIMESTAMPTZ as Date — serialize to ISO strings so the rest of
+  // the app (which compares/returns ISO text) behaves identically to SQLite.
+  for (const k of Object.keys(row)) {
+    if (row[k] instanceof Date) row[k] = row[k].toISOString();
+  }
+  return row;
+}
+
+function statementFor(queryFn, sql) {
+  const text = translatePlaceholders(sql);
+  const isInsert = /^\s*insert\s+into/i.test(sql) && !/returning\s+/i.test(sql);
+  const runText = isInsert ? `${text} RETURNING id` : text;
+  return {
+    async get(...params) {
+      const res = await queryFn(text, params);
+      return normalizePgRow(res.rows[0] ?? null) || null;
+    },
+    async all(...params) {
+      const res = await queryFn(text, params);
+      return res.rows.map(normalizePgRow);
+    },
+    async run(...params) {
+      const res = await queryFn(runText, params);
+      let lastInsertRowid = null;
+      if (isInsert && res.rows && res.rows[0] != null) {
+        lastInsertRowid = Number(res.rows[0].id);
+      }
+      return { lastInsertRowid, changes: typeof res.rowCount === "number" ? res.rowCount : 0 };
+    },
+  };
+}
+
+async function createPgDatabase(databaseUrl) {
+  const { default: pg } = await import("pg");
+  // BIGINT (int8) comes back as text by default — our credit counters are far
+  // below 2^53, so parse them as numbers to match the SQLite behavior.
+  try {
+    const types = pg.types;
+    if (types && typeof types.setTypeParser === "function") types.setTypeParser(20, (v) => (v == null ? v : Number(v)));
+  } catch {
+    // ignore — fall back to Number() coercion at use sites (already in place)
+  }
+  const pool = new pg.Pool({
+    connectionString: databaseUrl,
+    max: config.dbPoolMax,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+    ssl: /localhost|127\.0\.0\.1/.test(String(databaseUrl)) ? undefined : { rejectUnauthorized: true },
+  });
+  pool.on("error", (err) => console.error(new Date().toISOString(), "[bromote] pg pool error", err.message));
+  const database = {
+    isPostgres: true,
+    _pool: pool,
+    prepare(sql) {
+      return statementFor((text, params) => pool.query(text, params), sql);
+    },
+    async withTransaction(fn) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        const tx = { isPostgres: true, prepare: (sql) => statementFor((t, p) => client.query(t, p), sql) };
+        const out = await fn(tx);
+        await client.query("COMMIT");
+        return out;
+      } catch (e) {
+        try {
+          await client.query("ROLLBACK");
+        } catch {
+          // ignore rollback errors
+        }
+        throw e;
+      } finally {
+        client.release();
+      }
+    },
+    async closeDb() {
+      await pool.end();
+    },
+  };
+  return database;
+}
+
+export function openDatabase(dbPath = config.databaseUrl) {
+  if (isPostgresUrl(dbPath)) {
+    throw new Error(
+      "openDatabase() is synchronous and cannot open PostgreSQL. Use openDatabaseAsync() instead."
+    );
+  }
+  return openSqliteDatabase(dbPath);
+}
+
+export async function openDatabaseAsync(dbPath = config.databaseUrl) {
+  if (isPostgresUrl(dbPath)) {
+    const database = await createPgDatabase(String(dbPath));
+    await ensurePgPoolSeeded(database);
+    return database;
+  }
+  return openSqliteDatabase(dbPath);
+}
+
+async function ensurePgPoolSeeded(database) {
+  // Insert-once semantics: if the pool row exists, NEVER touch balances.
+  // (Unlike the SQLite dev path, production must not rewrite ends_at or
+  // totals on restart — see PART 27.)
+  const existing = await database.prepare("SELECT * FROM genesis_pool WHERE id = 1").get();
+  if (!existing) {
+    const now = nowIso();
+    await database
+      .prepare(
+        `INSERT INTO genesis_pool (id, total_credits, remaining_credits, status, starts_at, ends_at, created_at, updated_at)
+         VALUES (1, ?, ?, 'active', ?, ?, ?, ?)`
+      )
+      .run(config.genesisTotal, config.genesisTotal, now, config.genesisEndsAt, now, now);
+  }
+}
+
 export function seedPool(database) {
+  if (database && database.isPostgres) {
+    throw new Error("seedPool() is SQLite-only. PostgreSQL seeding happens in migrations / ensurePgPoolSeeded().");
+  }
   // Lightweight migration for DBs created before tiered rewards existed.
   for (const col of [
     "genesis_reward INTEGER",
@@ -145,10 +291,24 @@ export function getDb() {
   return db;
 }
 
+export async function getDbAsync() {
+  if (!db) db = await openDatabaseAsync();
+  return db;
+}
+
+export async function closeDb() {
+  if (db && typeof db.closeDb === "function") await db.closeDb();
+  else if (db && typeof db.close === "function") db.close();
+  db = null;
+}
+
 /** For tests: create an isolated in-memory DB. */
 export function openTestDb() {
   const database = new Database(":memory:");
   database.pragma("foreign_keys = ON");
   database.exec(SCHEMA);
+  database.isPostgres = false;
+  database.withTransaction = (fn) => fn(database);
+  database.closeDb = () => database.close();
   return database;
 }

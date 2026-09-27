@@ -61,26 +61,27 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
 
   function clearSessionCookie(res) {
     const parts = [`${config.cookieName}=`, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=0"];
+    if (config.isProd) parts.push("Secure");
     res.setHeader("Set-Cookie", parts.join("; "));
   }
 
-  function getSession(req) {
+  async function getSession(req) {
     const cookies = parseCookies(req);
     const sid = cookies[config.cookieName];
     if (!sid) return null;
-    const row = database.prepare("SELECT * FROM sessions WHERE id = ?").get(sid);
+    const row = await database.prepare("SELECT * FROM sessions WHERE id = ?").get(sid);
     if (!row) return null;
     if (new Date(row.expires_at).getTime() < Date.now()) {
-      database.prepare("DELETE FROM sessions WHERE id = ?").run(sid);
+      await database.prepare("DELETE FROM sessions WHERE id = ?").run(sid);
       return null;
     }
-    const user = database.prepare("SELECT * FROM users WHERE id = ?").get(row.user_id);
+    const user = await database.prepare("SELECT * FROM users WHERE id = ?").get(row.user_id);
     if (!user) return null;
     return { sid, user };
   }
 
-  function requireAuth(req, res, next) {
-    const s = getSession(req);
+  async function requireAuth(req, res, next) {
+    const s = await getSession(req);
     if (!s) return res.status(401).json({ authenticated: false, error: "Not signed in." });
     req.session = s;
     next();
@@ -98,8 +99,8 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     };
   }
 
-  function getPool() {
-    return database.prepare("SELECT * FROM genesis_pool WHERE id = 1").get();
+  async function getPool() {
+    return await database.prepare("SELECT * FROM genesis_pool WHERE id = 1").get();
   }
 
   /**
@@ -113,7 +114,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   }
 
   /** Score + store a user's reach tier from one timeline read. No extra calls. */
-  function storeTier(userId, tweets) {
+  async function storeTier(userId, tweets) {
     log(
       "Tier inputs (per-tweet views from X)",
       (tweets || []).map((t) => ({
@@ -140,17 +141,17 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   }
 
   /** Shared atomic award + response for manual and auto verify. */
-  function awardAndRespond(res, database, userId, tweetId, reward = null) {
+  async function awardAndRespond(res, database, userId, tweetId, reward = null) {
     const amount = reward != null ? reward : config.genesisReward;
     try {
-      awardGenesis({ database, userId, tweetId, reward: amount });
+      await awardGenesis({ database, userId, tweetId, reward: amount });
       log("Genesis credits awarded", { reward: amount, post: sha256short(String(tweetId)) });
-      const redemption = database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
+      const redemption = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
       return res.json({
         ok: true,
         reward: amount,
         redemption,
-        pool: publicPool(getPool()),
+        pool: publicPool(await getPool()),
         message: "Genesis reward verified. Credits added.",
       });
     } catch (e) {
@@ -177,7 +178,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   app.get(
     "/api/auth/x/start",
     rateLimit({ max: 30, windowMs: 10 * 60 * 1000 }),
-    (req, res) => {
+    async (req, res) => {
       if (!config.xClientId) {
         return res.status(500).json({
           error: "X sign-in is not configured yet. Set X_CLIENT_ID (see README).",
@@ -192,7 +193,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
         .prepare("INSERT INTO oauth_pending (state, code_verifier, created_at, expires_at) VALUES (?, ?, ?, ?)")
         .run(state, codeVerifier, now.toISOString(), expires);
       // prune expired
-      database.prepare("DELETE FROM oauth_pending WHERE expires_at < ?").run(now.toISOString());
+      await database.prepare("DELETE FROM oauth_pending WHERE expires_at < ?").run(now.toISOString());
       const url = buildAuthorizeUrl({ state, codeVerifier });
       log("OAuth started", { state: sha256short(state) });
       return res.json({ url });
@@ -221,7 +222,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
         return fail("X connection expired or invalid. Please try again.");
       }
       // single-use + expiry
-      database.prepare("DELETE FROM oauth_pending WHERE state = ?").run(String(state));
+      await database.prepare("DELETE FROM oauth_pending WHERE state = ?").run(String(state));
       if (new Date(pending.expires_at).getTime() < Date.now()) {
         log("OAuth callback: expired state");
         return fail("X connection expired. Please try again.");
@@ -249,7 +250,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       }
 
       const now = nowIso();
-      let user = database.prepare("SELECT * FROM users WHERE x_user_id = ?").get(xu.id);
+      let user = await database.prepare("SELECT * FROM users WHERE x_user_id = ?").get(xu.id);
       if (!user) {
         const info = database
           .prepare(
@@ -257,7 +258,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
              VALUES (?, ?, ?, ?, ?, 'connected', ?, ?)`
           )
           .run(xu.id, xu.username, xu.displayName, xu.profileImageUrl, now, now, now);
-        user = database.prepare("SELECT * FROM users WHERE id = ?").get(info.lastInsertRowid);
+        user = await database.prepare("SELECT * FROM users WHERE id = ?").get(info.lastInsertRowid);
         log("X account connected", { x_user: sha256short(xu.id), username: xu.username });
       } else {
         database
@@ -265,7 +266,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
             `UPDATE users SET x_username = ?, x_display_name = ?, x_profile_image_url = ?, x_connected_at = ?, updated_at = ? WHERE id = ?`
           )
           .run(xu.username, xu.displayName, xu.profileImageUrl, now, now, user.id);
-        user = database.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
+        user = await database.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
         log("X account reconnected", { x_user: sha256short(xu.id), username: xu.username });
       }
 
@@ -303,8 +304,8 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   });
 
   // ---------- me ----------
-  app.get("/api/auth/me", (req, res) => {
-    const s = getSession(req);
+  app.get("/api/auth/me", async (req, res) => {
+    const s = await getSession(req);
     if (!s) return res.json({ authenticated: false, user: null });
     const redemption = database
       .prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?")
@@ -318,26 +319,26 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
           ? { postId: redemption.x_post_id, reward: redemption.reward_amount, verifiedAt: redemption.verified_at }
           : null,
       },
-      pool: publicPool(getPool()),
+      pool: publicPool(await getPool()),
     });
   });
 
   // ---------- disconnect (logout; history preserved) ----------
-  app.post("/api/auth/x/disconnect", (req, res) => {
-    const s = getSession(req);
-    if (s) database.prepare("DELETE FROM sessions WHERE id = ?").run(s.sid);
+  app.post("/api/auth/x/disconnect", async (req, res) => {
+    const s = await getSession(req);
+    if (s) await database.prepare("DELETE FROM sessions WHERE id = ?").run(s.sid);
     clearSessionCookie(res);
     log("X account disconnected (session ended; records preserved)");
     return res.json({ ok: true });
   });
 
   // ---------- genesis status ----------
-  app.get("/api/genesis/status", (req, res) => {
-    const pool = getPool();
-    const s = getSession(req);
+  app.get("/api/genesis/status", async (req, res) => {
+    const pool = await getPool();
+    const s = await getSession(req);
     const postText = genesisPostText();
     const sessionUser = s
-      ? database.prepare("SELECT * FROM users WHERE id = ?").get(s.user.id)
+      ? await database.prepare("SELECT * FROM users WHERE id = ?").get(s.user.id)
       : null;
     return res.json({
       pool: publicPool(pool),
@@ -349,14 +350,14 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       composeUrl: composeUrl(postText),
       user: s ? { ...safeUser(s.user) } : null,
       redemption: s
-        ? database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(s.user.id) || null
+        ? await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(s.user.id) || null
         : null,
     });
   });
 
   // ---------- genesis start ----------
-  app.post("/api/genesis/start", requireAuth, (req, res) => {
-    const user = database.prepare("SELECT * FROM users WHERE id = ?").get(req.session.user.id);
+  app.post("/api/genesis/start", requireAuth, async (req, res) => {
+    const user = await database.prepare("SELECT * FROM users WHERE id = ?").get(req.session.user.id);
     const now = nowIso();
     if (!user.genesis_started_at) {
       database
@@ -364,7 +365,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
         .run(now, now, user.id);
       log("Genesis redemption started", { x_user: sha256short(user.x_user_id) });
     }
-    const fresh = database.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
+    const fresh = await database.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
     const postText = genesisPostText();
     return res.json({
       ok: true,
@@ -376,7 +377,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   });
 
   async function getUserAccessToken(userId) {
-    const acct = database.prepare("SELECT * FROM oauth_accounts WHERE user_id = ?").get(userId);
+    const acct = await database.prepare("SELECT * FROM oauth_accounts WHERE user_id = ?").get(userId);
     if (!acct) {
       const e = new Error("X account not linked.");
       e.code = "NO_TOKEN";
@@ -426,7 +427,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     requireAuth,
     async (req, res) => {
       const userId = req.session.user.id;
-      const user = database.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+      const user = await database.prepare("SELECT * FROM users WHERE id = ?").get(userId);
       let tweetId;
       try {
         ({ tweetId } = parsePostUrl(req.body && req.body.postUrl));
@@ -436,7 +437,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       }
 
       // Already redeemed? (fast path; transaction re-checks)
-      const existing = database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
+      const existing = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
       if (existing) {
         return res.status(409).json({
           error: "Genesis reward already redeemed on this account.",
@@ -444,12 +445,12 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
           redemption: existing,
         });
       }
-      const postUsed = database.prepare("SELECT * FROM genesis_redemptions WHERE x_post_id = ?").get(tweetId);
+      const postUsed = await database.prepare("SELECT * FROM genesis_redemptions WHERE x_post_id = ?").get(tweetId);
       if (postUsed) {
         return res.status(409).json({ error: "This post has already been used for a Genesis reward.", code: "POST_ALREADY_USED" });
       }
 
-      const pool = getPool();
+      const pool = await getPool();
       const reward = effectiveReward(user);
       const gate = poolIsOpen(pool, reward);
       if (!gate.open) {
@@ -518,19 +519,19 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       }
 
       // ---- Atomic award ----
-      return awardAndRespond(res, database, userId, tweetId, reward);
+      return await awardAndRespond(res, database, userId, tweetId, reward);
     }
   );
 
   // ---------- genesis skip (continue without posting, no credits) ----------
-  app.post("/api/genesis/skip", requireAuth, (req, res) => {
+  app.post("/api/genesis/skip", requireAuth, async (req, res) => {
     const userId = req.session.user.id;
-    const existing = database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
+    const existing = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
     if (existing) {
       return res.status(409).json({ error: "Genesis reward already redeemed on this account.", code: "ALREADY_REDEEMED" });
     }
     const now = nowIso();
-    database.prepare("UPDATE users SET genesis_status = 'skipped', updated_at = ? WHERE id = ?").run(now, userId);
+    await database.prepare("UPDATE users SET genesis_status = 'skipped', updated_at = ? WHERE id = ?").run(now, userId);
     log("Genesis skipped (no credits claimed)");
     return res.json({ ok: true, skipped: true });
   });
@@ -549,9 +550,9 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     requireAuth,
     async (req, res) => {
       const userId = req.session.user.id;
-      const user = database.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+      const user = await database.prepare("SELECT * FROM users WHERE id = ?").get(userId);
 
-      const existing = database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
+      const existing = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
       if (existing) {
         return res.status(409).json({
           error: "Genesis reward already redeemed on this account.",
@@ -561,7 +562,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       }
       // Pre-gate on openness only (tier unknown until scored) so we never
       // waste a paid X call on a dead pool. Exact tier re-checked below.
-      const pre = poolIsOpen(getPool(), 1);
+      const pre = poolIsOpen(await getPool(), 1);
       if (!pre.open) {
         return res.status(410).json({ error: pre.reason, code: pre.code || "POOL_CLOSED" });
       }
@@ -630,17 +631,17 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       // Score inline from this same response when missing — zero extra X calls.
       let reward = effectiveReward(user);
       if (user.genesis_reward == null) {
-        const scored = storeTier(userId, tweets);
+        const scored = await storeTier(userId, tweets);
         reward = scored.reward;
         log("Genesis tier assigned at verify", { reward, avg: Math.round(scored.avg) });
       }
-      const gate = poolIsOpen(getPool(), reward);
+      const gate = poolIsOpen(await getPool(), reward);
       if (!gate.open) {
         return res.status(410).json({ error: gate.reason, code: gate.code || "POOL_CLOSED" });
       }
 
       // ---- Atomic award ----
-      return awardAndRespond(res, database, userId, tweet.id, reward);
+      return await awardAndRespond(res, database, userId, tweet.id, reward);
     }
   );
 
@@ -658,9 +659,9 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     requireAuth,
     async (req, res) => {
       const userId = req.session.user.id;
-      const user = database.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+      const user = await database.prepare("SELECT * FROM users WHERE id = ?").get(userId);
 
-      const existing = database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
+      const existing = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
       if (existing) {
         return res.status(409).json({ error: "Genesis reward already redeemed on this account.", code: "ALREADY_REDEEMED" });
       }
@@ -671,7 +672,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
         return res.json({ ok: true, reward: user.genesis_reward, avgViews: user.genesis_avg_views, cached: true });
       }
       // Pool dead? Don't waste a paid X call.
-      const pre = poolIsOpen(getPool(), 1);
+      const pre = poolIsOpen(await getPool(), 1);
       if (!pre.open) {
         return res.status(410).json({ error: pre.reason, code: pre.code || "POOL_CLOSED" });
       }
@@ -707,25 +708,33 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
         return res.status(502).json({ error: e.message, code: e.code || "X_TIMELINE_FAILED" });
       }
 
-      const { avg, reward } = storeTier(userId, tweets);
+      const { avg, reward } = await storeTier(userId, tweets);
       log("Genesis tier assigned", { reward, avg: Math.round(avg) });
       return res.json({ ok: true, reward, avgViews: avg, cached: false });
     }
   );
 
-  app.get("/api/genesis/redemption", requireAuth, (req, res) => {
-    const r = database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(req.session.user.id);
+  app.get("/api/genesis/redemption", requireAuth, async (req, res) => {
+    const r = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(req.session.user.id);
     const txs = database
       .prepare("SELECT * FROM credit_transactions WHERE user_id = ? ORDER BY id ASC")
       .all(req.session.user.id);
     return res.json({ redemption: r || null, transactions: txs });
   });
 
-  app.get("/api/health", (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
+  app.get("/api/health", async (req, res) => {
+    // Liveness + cheap dependency check. Never exposes secrets or traces.
+    try {
+      await database.prepare("SELECT 1 AS ok").get();
+      return res.json({ ok: true, database: "ok", time: new Date().toISOString() });
+    } catch {
+      return res.status(503).json({ ok: false, database: "unavailable" });
+    }
+  });
 
   // ---------- contact (final step: name + email + marketing opt-in) ----------
-  app.get("/api/profile/contact", requireAuth, (req, res) => {
-    const user = database.prepare("SELECT * FROM users WHERE id = ?").get(req.session.user.id);
+  app.get("/api/profile/contact", requireAuth, async (req, res) => {
+    const user = await database.prepare("SELECT * FROM users WHERE id = ?").get(req.session.user.id);
     return res.json({
       firstName: user.first_name || "",
       lastName: user.last_name || "",
@@ -735,7 +744,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     });
   });
 
-  app.post("/api/profile/contact", requireAuth, (req, res) => {
+  app.post("/api/profile/contact", requireAuth, async (req, res) => {
     const check = validateContact(req.body || {});
     if (!check.ok) {
       return res.status(400).json({ error: check.error, code: check.code });
@@ -756,10 +765,24 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
 /**
  * Transactional Genesis award. Exported for tests.
  * Guarantees: one reward per user, one reward per post, pool never negative.
- * Single atomic transaction: pool decrement is guarded by
- * `remaining_credits >= reward`, so concurrent redemptions cannot overdraw.
+ *
+ * SQLite (dev/test): single atomic better-sqlite3 transaction — the pool
+ * decrement is guarded by `remaining_credits >= reward`, so concurrent
+ * redemptions cannot overdraw.
+ *
+ * PostgreSQL (production): async transaction with SELECT … FOR UPDATE on the
+ * pool row plus UNIQUE constraints on (user_id) and (x_post_id). Any failure
+ * rolls back; the pool can never go negative (CHECK constraint).
  */
-export function awardGenesis({ database, userId, tweetId, reward }) {
+export function awardGenesis(args) {
+  if (args && args.database && args.database.isPostgres) {
+    return awardGenesisPg(args);
+  }
+  return awardGenesisSqlite(args);
+}
+
+// SQLITE-SYNC-BEGIN (do not add await inside — sync tests rely on it)
+function awardGenesisSqlite({ database, userId, tweetId, reward }) {
   const full = database.transaction(() => {
     const pool = database.prepare("SELECT * FROM genesis_pool WHERE id = 1").get();
     if (!pool) {
@@ -816,5 +839,82 @@ export function awardGenesis({ database, userId, tweetId, reward }) {
 
   // Single atomic transaction — full() runs exactly once.
   full();
+  return { ok: true };
+}
+// SQLITE-SYNC-END
+
+/** PostgreSQL variant: same guarantees, async with row-level locking. */
+async function awardGenesisPg({ database, userId, tweetId, reward }) {
+  return database.withTransaction(async (tx) => {
+    const pool = await tx.prepare("SELECT * FROM genesis_pool WHERE id = 1 FOR UPDATE").get();
+    if (!pool) {
+      const e = new Error("pool-missing");
+      e.code = "POOL_MISSING";
+      throw e;
+    }
+    if (pool.ends_at && Date.now() > new Date(pool.ends_at).getTime()) {
+      const e = new Error("expired");
+      e.code = "POOL_EXPIRED";
+      throw e;
+    }
+    if (pool.status === "closed") {
+      const e = new Error("closed");
+      e.code = "POOL_CLOSED";
+      throw e;
+    }
+    if (await tx.prepare("SELECT 1 FROM genesis_redemptions WHERE user_id = ?").get(userId)) {
+      const e = new Error("already");
+      e.code = "ALREADY_REDEEMED";
+      throw e;
+    }
+    if (await tx.prepare("SELECT 1 FROM genesis_redemptions WHERE x_post_id = ?").get(String(tweetId))) {
+      const e = new Error("post-used");
+      e.code = "POST_ALREADY_USED";
+      throw e;
+    }
+    const upd = await tx
+      .prepare("UPDATE genesis_pool SET remaining_credits = remaining_credits - ? , updated_at = ? WHERE id = 1 AND remaining_credits >= ?")
+      .run(reward, nowIso(), reward);
+    if (upd.changes === 0) {
+      const e = new Error("depleted");
+      e.code = "POOL_DEPLETED";
+      throw e;
+    }
+    const now = nowIso();
+    let redemptionId;
+    try {
+      const ins = await tx
+        .prepare(
+          `INSERT INTO genesis_redemptions (user_id, x_post_id, reward_amount, status, created_at, verified_at)
+           VALUES (?, ?, ?, 'verified', ?, ?)`
+        )
+        .run(userId, String(tweetId), reward, now, now);
+      redemptionId = ins.lastInsertRowid;
+    } catch (e) {
+      // UNIQUE violations under race → map to the same public codes.
+      if (String(e && e.code) === "23505" || /duplicate|unique/i.test(String(e && e.message))) {
+        const dup = await tx.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
+        const err = new Error(dup ? "already" : "post-used");
+        err.code = dup ? "ALREADY_REDEEMED" : "POST_ALREADY_USED";
+        throw err;
+      }
+      throw e;
+    }
+    await tx
+      .prepare(
+        `INSERT INTO credit_transactions (user_id, amount, type, reference_id, created_at)
+         VALUES (?, ?, 'GENESIS_REWARD', ?, ?)`
+      )
+      .run(userId, reward, String(redemptionId), now);
+    await tx
+      .prepare(
+        `UPDATE users SET genesis_credits = genesis_credits + ?, genesis_status = 'redeemed', updated_at = ? WHERE id = ?`
+      )
+      .run(reward, now, userId);
+    const left = await tx.prepare("SELECT remaining_credits FROM genesis_pool WHERE id = 1").get();
+    if (Number(left.remaining_credits) <= 0) {
+      await tx.prepare("UPDATE genesis_pool SET status = 'depleted', remaining_credits = 0, updated_at = ? WHERE id = 1").run(now);
+    }
+  });
   return { ok: true };
 }

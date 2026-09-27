@@ -1,0 +1,30 @@
+# systemd service for Bromote (production).
+# Install: sudo cp deploy/systemd/bromote.service /etc/systemd/system/bromote.service
+#          sudo systemctl daemon-reload
+#          sudo systemctl enable --now bromote
+#
+# Secrets live in /etc/bromote/bromote.env (root-readable only, chmod 600).
+# The service runs as the unprivileged `bromote` user — never root.
+
+[Unit]
+Description=Bromote production server (Node/Express + Neon Postgres)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bromote
+Group=bromote
+WorkingDirectory=/opt/bromote
+EnvironmentFile=/etc/bromote/bromote.env
+ExecStart=/usr/bin/node /opt/bromote/server/index.js
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=bromote
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

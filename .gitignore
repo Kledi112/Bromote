@@ -15,10 +15,17 @@ dist-ssr
 # Secrets + local state (never commit)
 .env
 .env.*
+!.env.example
+!.env.example
 data/
 *.db
 *.db-wal
 *.db-shm
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+backups/
 
 # Editor directories and files
 .vscode/*
