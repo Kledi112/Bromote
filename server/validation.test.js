@@ -55,6 +55,31 @@ describe("validatePostContent", () => {
     assert.equal(r.ok, false);
     assert.match(r.reasons.join(" "), /bromote\.app/);
   });
+  it("accepts every URL form: bare, www, https", () => {
+    for (const link of [
+      "bromote.app",
+      "www.bromote.app",
+      "https://bromote.app",
+      "https://bromote.app/",
+      "http://bromote.app/join?ref=x",
+      "https://www.bromote.app/",
+    ]) {
+      assert.equal(
+        validatePostContent(`Check this out ${link} cool project here`, "Bromote").ok,
+        true,
+        `rejected: ${link}`
+      );
+    }
+  });
+  it("rejects lookalike domains", () => {
+    for (const bad of ["fakebromote.app", "bromote.app.evil.com", "bromoteapp.com"]) {
+      assert.equal(
+        validatePostContent(`Check this out ${bad} cool project here`, "Bromote").ok,
+        false,
+        `accepted spoof: ${bad}`
+      );
+    }
+  });
 });
 
 describe("isPostFresh", () => {

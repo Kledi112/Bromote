@@ -37,29 +37,68 @@ export function parsePostUrl(input) {
 
 /**
  * Deterministic V1 content check: the post must link to the Bromote page.
- * - Must contain a bromote.app link (any casing, with or without scheme).
+ * - Accepts any bromote.app URL form: `bromote.app`, `www.bromote.app`,
+ *   `https://bromote.app`, `http://www.bromote.app/...`, any casing,
+ *   with or without path/query. Subdomains (e.g. `www.`) are fine.
  * - A plain "@tag" / word mention alone is NOT enough.
+ * - Lookalikes are rejected: `fakebromote.app`, `bromote.app.evil.com`.
  * X shortens links to t.co in `text`, so callers must also pass the
  * expanded URLs from `entities.urls` (see xapi.js) as `extraUrls`.
  */
+function hostnameIsBromote(hostname) {
+  const h = String(hostname || "").toLowerCase().replace(/\.+$/, "");
+  return h === "bromote.app" || h.endsWith(".bromote.app");
+}
+
+function urlStringIsBromoteLink(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return false;
+  // Structured entity fields hold a single URL - parse it directly.
+  // Bare domains (no scheme) get https:// for parsing.
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return hostnameIsBromote(new URL(withScheme).hostname);
+  } catch {
+    return false;
+  }
+}
+
+function textHasBromoteLink(text) {
+  const s = String(text || "");
+  if (!s) return false;
+  // Split into tokens and validate each hostname properly, so lookalikes
+  // like `fakebromote.app` don't match on a substring.
+  const parts = s.split(/[\s"'<>()\[\]{}|\\^`]+/);
+  for (let raw of parts) {
+    if (!/bromote\.app/i.test(raw)) continue;
+    raw = raw.replace(/^[(\[{*'“‘]+/, "").replace(/[.,!?;:)\]}*'”’]+$/, "");
+    if (!raw) continue;
+    if (urlStringIsBromoteLink(raw)) return true;
+  }
+  return false;
+}
+
 export function hasBromoteLink(text, extraUrls = []) {
-  const candidates = [String(text || "")];
-  const push = (v) => {
-    if (typeof v === "string" && v) candidates.push(v);
-  };
-  const pushUrlEntry = (u) => {
-    if (!u) return;
-    if (typeof u === "string") push(u);
-    else if (typeof u === "object") {
-      push(u.expanded_url);
-      push(u.display_url);
-      push(u.unwound_url);
-      push(u.url);
+  if (textHasBromoteLink(text)) return true;
+  const checkEntry = (u) => {
+    if (!u) return false;
+    if (typeof u === "string") {
+      // Entity string fields are single URLs; free-text strings get scanned.
+      return urlStringIsBromoteLink(u) || textHasBromoteLink(u);
     }
+    if (typeof u === "object") {
+      return (
+        urlStringIsBromoteLink(u.expanded_url) ||
+        urlStringIsBromoteLink(u.unwound_url) ||
+        textHasBromoteLink(u.display_url) ||
+        // u.url is the t.co short link - never a bromote link itself.
+        false
+      );
+    }
+    return false;
   };
-  if (Array.isArray(extraUrls)) extraUrls.forEach(pushUrlEntry);
-  else pushUrlEntry(extraUrls);
-  return candidates.some((s) => /bromote\.app\b/i.test(s));
+  const list = Array.isArray(extraUrls) ? extraUrls : [extraUrls];
+  return list.some(checkEntry);
 }
 
 export function validatePostContent(text, bromoteUsername = "Bromote", extraUrls = []) {
