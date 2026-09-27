@@ -1,0 +1,151 @@
+/**
+ * Pure validation helpers for Genesis verification.
+ * No I/O, no DB — fully unit-testable.
+ */
+
+/** Extract a tweet/post ID from a user-pasted X URL. Throws with `code`. */
+export function parsePostUrl(input) {
+  const raw = String(input || "").trim();
+  if (!raw) {
+    const e = new Error("Paste your X post URL first.");
+    e.code = "EMPTY_URL";
+    throw e;
+  }
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    const e = new Error("That doesn't look like an X post URL.");
+    e.code = "BAD_URL";
+    throw e;
+  }
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  if (host !== "x.com" && host !== "twitter.com") {
+    const e = new Error("URL must be an x.com (or twitter.com) post link.");
+    e.code = "BAD_HOST";
+    throw e;
+  }
+  // Expected: /<username>/status/<id>  (also /i/web/status/<id>)
+  const m = url.pathname.match(/\/status(?:es)?\/(\d{5,25})/);
+  if (!m) {
+    const e = new Error("We couldn't find a post ID in that URL. It should look like x.com/you/status/123…");
+    e.code = "NO_POST_ID";
+    throw e;
+  }
+  return { tweetId: m[1] };
+}
+
+function normalize(text) {
+  return String(text || "").toLowerCase();
+}
+
+/**
+ * Deterministic V1 content check: the post must signal the Bromote campaign.
+ * - Must contain "bromote" (covers @handle + plain word, any casing).
+ * Rejects exact-duplicate farming? No — users may write in their own voice.
+ */
+export function validatePostContent(text, bromoteUsername = "Bromote") {
+  const t = normalize(text);
+  const reasons = [];
+  if (!t.includes("bromote")) {
+    reasons.push(`Post must mention Bromote${bromoteUsername ? ` (@${bromoteUsername})` : ""}.`);
+  }
+  if (t.trim().length < 10) {
+    reasons.push("Post text looks empty — publish the post first, then verify.");
+  }
+  return { ok: reasons.length === 0, reasons };
+}
+
+/**
+ * Post must be created after the user started Genesis (minus clock tolerance).
+ */
+export function isPostFresh(postCreatedAtIso, genesisStartedAtIso, toleranceMs = 5 * 60 * 1000) {
+  if (!genesisStartedAtIso) return false;
+  const post = new Date(postCreatedAtIso).getTime();
+  const start = new Date(genesisStartedAtIso).getTime();
+  if (!Number.isFinite(post) || !Number.isFinite(start)) return false;
+  return post >= start - toleranceMs;
+}
+
+/**
+ * Average impressions across tweets that report public_metrics.
+ * Returns 0 for new/quiet accounts — they land in the lowest tier.
+ */
+export function avgImpressions(tweets) {
+  const nums = (tweets || [])
+    .map((t) => t && t.publicMetrics && Number(t.publicMetrics.impression_count))
+    .filter((n) => Number.isFinite(n) && n >= 0);
+  if (!nums.length) return 0;
+  return nums.reduce((a, b) => a + b, 0) / nums.length;
+}
+
+/**
+ * Tiered Genesis reward by average views. Pure + deterministic.
+ * tiers: [{ max, reward }] sorted ascending; first tier with avg <= max wins.
+ */
+export function rewardForAvgViews(avg, tiers) {
+  const a = Number(avg);
+  const safe = Number.isFinite(a) && a >= 0 ? a : 0;
+  for (const t of tiers || []) {
+    if (safe <= t.max) return t.reward;
+  }
+  return null;
+}
+
+/**
+ * Pick the newest tweet satisfying the Genesis rules (for auto-verify).
+ * Same deterministic checks as the manual flow: fresh + mentions Bromote.
+ * Returns { tweet } or { tweet: null }.
+ */
+export function findGenesisPost(tweets, { genesisStartedAtIso, bromoteUsername = "Bromote" } = {}) {
+  const list = [...(tweets || [])]
+    .filter((t) => t && t.id)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  for (const t of list) {
+    if (!validatePostContent(t.text, bromoteUsername).ok) continue;
+    if (!isPostFresh(t.createdAt, genesisStartedAtIso)) continue;
+    return { tweet: t };
+  }
+  return { tweet: null };
+}
+
+/**
+ * Validate the contact form (final onboarding step). Pure + testable.
+ * Marketing consent must be an explicit opt-in — never assumed.
+ * Returns { ok, error?, code?, clean? }.
+ */
+export function validateContact({ firstName, lastName, email, consent }) {
+  const first = String(firstName || "").trim();
+  const last = String(lastName || "").trim();
+  const mail = String(email || "").trim().toLowerCase();
+  if (!first || first.length > 80) {
+    return { ok: false, error: "Please enter your first name.", code: "BAD_FIRST_NAME" };
+  }
+  if (!last || last.length > 80) {
+    return { ok: false, error: "Please enter your last name.", code: "BAD_LAST_NAME" };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) || mail.length > 254) {
+    return { ok: false, error: "Please enter a valid email address.", code: "BAD_EMAIL" };
+  }
+  if (consent !== true) {
+    return { ok: false, error: "Please accept receiving emails to continue.", code: "CONSENT_REQUIRED" };
+  }
+  return { ok: true, clean: { first, last, mail } };
+}
+
+/** Pool open? (status active, remaining > 0, window not expired). */
+export function poolIsOpen(pool, reward, now = new Date()) {
+  if (!pool) return { open: false, reason: "Genesis Pool is not initialized." };
+  if (pool.status === "depleted" || Number(pool.remaining_credits) <= 0)
+    return { open: false, reason: "The Genesis Pool has just been depleted.", code: "POOL_DEPLETED" };
+  if (pool.status === "closed")
+    return { open: false, reason: "The Genesis redemption window has closed.", code: "POOL_CLOSED" };
+  if (pool.ends_at) {
+    const ends = new Date(pool.ends_at).getTime();
+    if (Number.isFinite(ends) && now.getTime() > ends)
+      return { open: false, reason: "The Genesis redemption window has ended.", code: "POOL_EXPIRED" };
+  }
+  if (Number(pool.remaining_credits) < Number(reward))
+    return { open: false, reason: "The Genesis Pool has just been depleted.", code: "POOL_DEPLETED" };
+  return { open: true };
+}

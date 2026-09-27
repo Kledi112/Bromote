@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bromote - The Founder-to-Founder Distribution Layer</title>
+    <meta
+      name="description"
+      content="Bromote is the founder-to-founder distribution layer on X. Share products you genuinely like on your X, earn credits, and use them whenever your own project needs distribution, for a new launch, an existing product, an update, or an important announcement."
+    />
+    <meta property="og:site_name" content="Bromote" />
+    <meta property="og:title" content="Bromote - The Founder-to-Founder Distribution Layer" />
+    <meta
+      property="og:description"
+      content="Bromote is the founder-to-founder distribution layer on X. Share products you genuinely like on your X, earn credits, and use them whenever your own project needs distribution, for a new launch, an existing product, an update, or an important announcement."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bromote - The Founder-to-Founder Distribution Layer" />
+    <meta
+      name="twitter:description"
+      content="Bromote is the founder-to-founder distribution layer on X. Share products you genuinely like on your X, earn credits, and use them whenever your own project needs distribution, for a new launch, an existing product, an update, or an important announcement."
+    />
+    <meta name="theme-color" content="#010736" />
+    <script>
+      try {
+        var t = localStorage.getItem("bromote-theme");
+        if (t !== "light" && t !== "dark") t = "dark";
+        document.documentElement.dataset.theme = t;
+        document.documentElement.style.colorScheme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", t === "light" ? "#ffffff" : "#010736");
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
