@@ -33,14 +33,14 @@ if (config.isProd) {
   });
 }
 
-// In production Node listens on localhost only — Nginx is the public server.
+// In production Node listens on localhost only - Nginx is the public server.
 const server = app.listen(config.port, config.host, () => {
   console.log(`[bromote] server listening on ${config.host}:${config.port} (${config.nodeEnv})`);
   console.log(`[bromote] callback: ${config.xRedirectUri}`);
 });
 
 async function shutdown(signal) {
-  console.log(`[bromote] ${signal} — closing server and database pool…`);
+  console.log(`[bromote] ${signal} - closing server and database pool…`);
   server.close(async () => {
     try {
       await closeDb();
@@ -69,7 +69,7 @@ process.on("unhandledRejection", (err) => {
 process.on("uncaughtException", (err) => {
   console.error(
     new Date().toISOString(),
-    "[bromote] UNCAUGHT EXCEPTION — exiting for systemd restart:",
+    "[bromote] UNCAUGHT EXCEPTION - exiting for systemd restart:",
     err && err.message ? err.message : err
   );
   process.exit(1);

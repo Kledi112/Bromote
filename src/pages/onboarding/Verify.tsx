@@ -71,7 +71,7 @@ export function VerifyPage() {
     <OnboardingShell
       step="Step 3 of 3 · Verify your post"
       title="Did you post it?"
-      lede="We'll look for your Genesis post automatically — or paste the link manually."
+      lede="We'll look for your Genesis post automatically - or paste the link manually."
     >
       <Card>
         <button

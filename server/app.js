@@ -168,7 +168,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
 
   function frontendBase(req) {
     // In production the backend serves the built frontend (same origin).
-    // In dev the Vite server runs on FRONTEND_URL, so bounce there instead —
+    // In dev the Vite server runs on FRONTEND_URL, so bounce there instead -
     // otherwise the user would land on the API origin with no UI.
     void req;
     return config.isProd ? "" : config.frontendUrl.replace(/\/$/, "");
@@ -336,7 +336,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   app.get("/api/genesis/status", async (req, res) => {
     const pool = await getPool();
     const s = await getSession(req);
-    const postText = genesisPostText();
+    const postText = genesisPostText(s ? s.user.id : null);
     const sessionUser = s
       ? await database.prepare("SELECT * FROM users WHERE id = ?").get(s.user.id)
       : null;
@@ -366,7 +366,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       log("Genesis redemption started", { x_user: sha256short(user.x_user_id) });
     }
     const fresh = await database.prepare("SELECT * FROM users WHERE id = ?").get(user.id);
-    const postText = genesisPostText();
+    const postText = genesisPostText(req.session.user.id);
     return res.json({
       ok: true,
       reward: config.genesisReward,
@@ -616,7 +616,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       if (!tweet) {
         log("Genesis auto-verify: no matching post yet");
         return res.status(404).json({
-          error: "No matching post found yet. New posts can take a minute to appear on X — wait a bit and try again, or paste the link below.",
+          error: "No matching post found yet. New posts can take a minute to appear on X - wait a bit and try again, or paste the link below.",
           code: "NO_MATCHING_POST",
         });
       }
@@ -628,7 +628,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
         });
       }
 
-      // Score inline from this same response when missing — zero extra X calls.
+      // Score inline from this same response when missing - zero extra X calls.
       let reward = effectiveReward(user);
       if (user.genesis_reward == null) {
         const scored = await storeTier(userId, tweets);
@@ -665,7 +665,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       if (existing) {
         return res.status(409).json({ error: "Genesis reward already redeemed on this account.", code: "ALREADY_REDEEMED" });
       }
-      // Already scored? Return the stored tier — no X call, no cost.
+      // Already scored? Return the stored tier - no X call, no cost.
       // Pass { "refresh": true } to spend one more read and re-score.
       const refresh = req.body && req.body.refresh === true;
       if (user.genesis_reward != null && !refresh) {
@@ -766,7 +766,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
  * Transactional Genesis award. Exported for tests.
  * Guarantees: one reward per user, one reward per post, pool never negative.
  *
- * SQLite (dev/test): single atomic better-sqlite3 transaction — the pool
+ * SQLite (dev/test): single atomic better-sqlite3 transaction - the pool
  * decrement is guarded by `remaining_credits >= reward`, so concurrent
  * redemptions cannot overdraw.
  *
@@ -781,7 +781,7 @@ export function awardGenesis(args) {
   return awardGenesisSqlite(args);
 }
 
-// SQLITE-SYNC-BEGIN (do not add await inside — sync tests rely on it)
+// SQLITE-SYNC-BEGIN (do not add await inside - sync tests rely on it)
 function awardGenesisSqlite({ database, userId, tweetId, reward }) {
   const full = database.transaction(() => {
     const pool = database.prepare("SELECT * FROM genesis_pool WHERE id = 1").get();
@@ -837,7 +837,7 @@ function awardGenesisSqlite({ database, userId, tweetId, reward }) {
     }
   });
 
-  // Single atomic transaction — full() runs exactly once.
+  // Single atomic transaction - full() runs exactly once.
   full();
   return { ok: true };
 }

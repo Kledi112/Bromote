@@ -6,7 +6,7 @@
  *   npm run db:export-sqlite -- ./data/bromote.db
  *
  * NEVER run this against production, and NEVER copy dev OAuth tokens into
- * production — tokens are excluded from the export by design. Import only
+ * production - tokens are excluded from the export by design. Import only
  * after human review; for a fresh launch the Genesis pool initialises itself
  * from GENESIS_POOL_TOTAL / GENESIS_ENDS_AT on first migrate.
  */

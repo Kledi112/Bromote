@@ -10,7 +10,7 @@ const GROUPS: { heading: string; items: string[]; icon: typeof ShieldCheck }[] =
     items: [
       "Share products you genuinely like.",
       "Bromote is not designed to turn your X timeline into an advertising feed.",
-      "Bromote at your own pace — once a day, once a week, once a month, or only when something genuinely fits your audience.",
+      "Bromote at your own pace - once a day, once a week, once a month, or only when something genuinely fits your audience.",
     ],
   },
   {
@@ -42,7 +42,7 @@ const GROUPS: { heading: string; items: string[]; icon: typeof ShieldCheck }[] =
     icon: Megaphone,
     items: [
       "Promotional posts should feel like genuine independent recommendations.",
-      "Suggested copy may be edited — use your own voice.",
+      "Suggested copy may be edited - use your own voice.",
       "No identical mass copy across promotions.",
       "Bromote promotions should be selective and genuine.",
     ],
@@ -63,7 +63,7 @@ const GROUPS: { heading: string; items: string[]; icon: typeof ShieldCheck }[] =
     items: [
       "No attempts to game account tiers, views, or credit calculations.",
       "No attempts to bypass campaign verification or redemption systems.",
-      "No duplicate rewards — one eligible action cannot be redeemed repeatedly.",
+      "No duplicate rewards - one eligible action cannot be redeemed repeatedly.",
     ],
   },
   {

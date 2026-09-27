@@ -101,7 +101,7 @@ export function ContactPage() {
     <OnboardingShell
       step="Last step · Stay in the loop"
       title="Thank you for registering."
-      lede="Leave your details and we'll email you when the platform launches — plus early marketing updates."
+      lede="Leave your details and we'll email you when the platform launches - plus early marketing updates."
     >
       <Card>
         <form onSubmit={submit}>

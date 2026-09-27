@@ -4,7 +4,7 @@
 #          sudo systemctl enable --now bromote
 #
 # Secrets live in /etc/bromote/bromote.env (root-readable only, chmod 600).
-# The service runs as the unprivileged `bromote` user — never root.
+# The service runs as the unprivileged `bromote` user - never root.
 
 [Unit]
 Description=Bromote production server (Node/Express + Neon Postgres)

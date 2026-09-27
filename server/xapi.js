@@ -103,7 +103,7 @@ export async function fetchTweet({ tweetId, accessToken, fetchImpl = fetch }) {
     throw err;
   }
   if (!res.ok) {
-    // X v2 failures carry { errors / title / detail } — safe to keep (no tokens).
+    // X v2 failures carry { errors / title / detail } - safe to keep (no tokens).
     const firstErr = Array.isArray(data.errors) && data.errors[0] ? data.errors[0] : null;
     const detail =
       (firstErr && (firstErr.detail || firstErr.message)) || data.detail || data.title || null;
@@ -136,7 +136,7 @@ export async function fetchTweet({ tweetId, accessToken, fetchImpl = fetch }) {
 export async function fetchUserRecentTweets({ xUserId, accessToken, sinceIso = null, fetchImpl = fetch }) {
   const params = new URLSearchParams({
     max_results: "10",
-    // public_metrics rides on the same owned-read — no extra call.
+    // public_metrics rides on the same owned-read - no extra call.
     "tweet.fields": "author_id,created_at,text,public_metrics",
     // Replies and retweets get a fraction of the reach and would drag the
     // average far below the account's real per-post views. The Genesis post
@@ -172,12 +172,25 @@ export async function fetchUserRecentTweets({ xUserId, accessToken, sinceIso = n
   }));
 }
 
-/** Suggested Genesis post text (user may edit freely before publishing). */
-export function genesisPostText() {
-  return config.genesisTemplate.replaceAll("{handle}", config.bromoteUsername);
+/**
+ * Suggested Genesis post text (user may edit freely before publishing).
+ * With a seed (e.g. user id) the pick is stable per account but varies
+ * across accounts; without one it is random per request. Server-decided —
+ * the frontend only displays what it is given.
+ */
+export function genesisPostText(seed = null) {
+  const list =
+    Array.isArray(config.genesisTemplates) && config.genesisTemplates.length
+      ? config.genesisTemplates
+      : [config.genesisTemplate];
+  const render = (i) => list[i % list.length].replaceAll("{handle}", config.bromoteUsername);
+  if (seed == null) return render(Math.floor(Math.random() * list.length));
+  let h = 0;
+  for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return render(h);
 }
 
-/** X compose URL (manual publish — Bromote never posts silently). */
+/** X compose URL (manual publish - Bromote never posts silently). */
 export function composeUrl(text) {
   return `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
 }

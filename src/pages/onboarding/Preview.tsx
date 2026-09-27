@@ -12,14 +12,14 @@ const MOCK_GENESIS = {
   reward: 250,
   avgViews: 1234,
   postTemplate:
-    "I just joined @Bromote — founders boosting founders. Genesis pool is open, claiming my credits. #BuildInPublic",
+    "I just joined @Bromote - founders boosting founders. Genesis pool is open, claiming my credits. #BuildInPublic",
   composeUrl: "https://x.com/intent/post?text=preview",
 };
 
 function PreviewBanner() {
   return (
     <div className="absolute left-1/2 top-2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full bg-amber-300/95 px-4 py-1.5 text-center text-[12px] font-semibold text-black shadow-lg">
-      Preview — mock data, zero X API calls.{" "}
+      Preview - mock data, zero X API calls.{" "}
       <Link to="/preview/onboarding" className="underline underline-offset-2">
         All steps
       </Link>
@@ -37,7 +37,7 @@ export function PreviewIndex() {
     ["/preview/onboarding/contact", "Last step · Stay in the loop"],
   ] as const;
   return (
-    <OnboardingShell step="Dev preview" title="Onboarding preview." lede="Mock data only — no auth, no X calls, no credits spent. Open this on your phone to check mobile layout.">
+    <OnboardingShell step="Dev preview" title="Onboarding preview." lede="Mock data only - no auth, no X calls, no credits spent. Open this on your phone to check mobile layout.">
       <PreviewBanner />
       <Card>
         <ul className="flex flex-col gap-2.5">
@@ -136,7 +136,7 @@ export function PreviewGenesis() {
         </p>
         <div className="mt-4 rounded-xl border border-[var(--accent)]/25 bg-[var(--bg)]/60 p-4">
           <p className="whitespace-nowrap text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--ink)]/50">
-            Suggested post — edit it in your own voice
+            Suggested post - edit it in your own voice
           </p>
           <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ink)]">{MOCK_GENESIS.postTemplate}</p>
         </div>
@@ -157,17 +157,17 @@ export function PreviewGenesis() {
           to="/preview/onboarding/verify"
           className="mt-3 block w-full text-center text-[13.5px] font-medium text-[var(--ink)]/70 underline-offset-4 hover:text-[var(--ink)] hover:underline"
         >
-          I&apos;ve published it — verify my post →
+          I&apos;ve published it - verify my post →
         </Link>
         <p className="mt-2 text-center text-[12px] text-[var(--ink)]/50">
-          Opening the composer doesn&apos;t count — you must publish the post on X first.
+          Opening the composer doesn&apos;t count - you must publish the post on X first.
         </p>
         <div className="mt-4 border-t border-[var(--accent)]/25 pt-4 text-center">
           <Link
             to="/preview/onboarding/skipped"
             className="text-[13px] font-medium text-[var(--ink)]/50 underline-offset-4 hover:text-[var(--ink)]/80 hover:underline"
           >
-            Skip for now — continue without claiming credits
+            Skip for now - continue without claiming credits
           </Link>
         </div>
       </Card>
@@ -180,7 +180,7 @@ export function PreviewVerify() {
     <OnboardingShell
       step="Step 3 of 3 · Verify your post"
       title="Did you post it?"
-      lede="We'll look for your Genesis post automatically — or paste the link manually."
+      lede="We'll look for your Genesis post automatically - or paste the link manually."
     >
       <PreviewBanner />
       <Card>
@@ -252,7 +252,7 @@ export function PreviewSuccess() {
           to="/preview/onboarding/contact"
           className="btn-primary mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-[var(--on-accent)]"
         >
-          Continue — last step
+          Continue - last step
           <ArrowRight className="h-5 w-5 text-[var(--on-accent)]/70" aria-hidden="true" />
         </Link>
       </Card>
@@ -263,9 +263,9 @@ export function PreviewSuccess() {
 export function PreviewSkipped() {
   return (
     <OnboardingShell
-      step="Connected — no credits claimed"
+      step="Connected - no credits claimed"
       title="You're connected."
-      lede="You skipped the Genesis post, so no credits were claimed. Your spot is saved — claim whenever you're ready."
+      lede="You skipped the Genesis post, so no credits were claimed. Your spot is saved - claim whenever you're ready."
     >
       <PreviewBanner />
       <Card>
@@ -279,7 +279,7 @@ export function PreviewSkipped() {
 
         <div className="my-6 border-t border-[var(--accent)]/25" aria-hidden="true" />
 
-        <p className="text-[15px] font-bold text-[var(--ink)]">Stay in the loop — no credits needed.</p>
+        <p className="text-[15px] font-bold text-[var(--ink)]">Stay in the loop - no credits needed.</p>
         <p className="mt-1 text-[13px] leading-relaxed text-[var(--ink)]/60">
           Leave your email and we&apos;ll notify you at launch. You can still claim your Genesis credits anytime.
         </p>
@@ -328,7 +328,7 @@ export function PreviewContact() {
     <OnboardingShell
       step="Last step · Stay in the loop"
       title="Thank you for registering."
-      lede="Leave your details and we'll email you when the platform launches — plus early marketing updates."
+      lede="Leave your details and we'll email you when the platform launches - plus early marketing updates."
     >
       <PreviewBanner />
       <Card>

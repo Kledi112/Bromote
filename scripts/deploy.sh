@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bromote production deploy — safe order: install → migrate → build → restart.
+# Bromote production deploy - safe order: install → migrate → build → restart.
 # Fails BEFORE restarting the running service if any step breaks.
 set -euo pipefail
 

@@ -50,7 +50,7 @@ export function ConnectXButton() {
           <span className="truncate">@{data.user.xUsername}</span>
           <ArrowRight className="h-5 w-5 shrink-0 text-[var(--on-accent)]/70" aria-hidden="true" />
         </button>
-        <span className="text-[12px] text-[var(--ink)]/60">Connected — continue →</span>
+        <span className="text-[12px] text-[var(--ink)]/60">Connected - continue →</span>
       </div>
     );
   }

@@ -68,7 +68,7 @@ export async function migrate() {
     for (const file of files) {
       const version = file.replace(/\.sql$/, "");
       if (applied.has(version)) {
-        console.log(`[migrate] ${version}: already applied — skipping`);
+        console.log(`[migrate] ${version}: already applied - skipping`);
         continue;
       }
       const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8");

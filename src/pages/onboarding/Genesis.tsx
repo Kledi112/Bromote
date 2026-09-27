@@ -88,7 +88,7 @@ export function GenesisPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      setError("Copy failed — select the text manually.");
+      setError("Copy failed - select the text manually.");
     }
   }
 
@@ -129,7 +129,7 @@ export function GenesisPage() {
           </p>
         ) : (
           <p className="mt-1 text-[12.5px] text-[var(--ink)]/60">
-            Reach check pending —{" "}
+            Reach check pending -{" "}
             <button
               type="button"
               onClick={() => retryScore()}
@@ -144,7 +144,7 @@ export function GenesisPage() {
 
         <div className="mt-4 rounded-xl border border-[var(--accent)]/25 bg-[var(--bg)]/60 p-4">
           <p className="whitespace-nowrap text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--ink)]/50">
-            Suggested post — edit it in your own voice
+            Suggested post - edit it in your own voice
           </p>
           <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ink)]">{status.postTemplate}</p>
         </div>
@@ -176,10 +176,10 @@ export function GenesisPage() {
           onClick={() => nav("/onboarding/verify")}
           className="mt-3 w-full text-center text-[13.5px] font-medium text-[var(--ink)]/70 underline-offset-4 hover:text-[var(--ink)] hover:underline"
         >
-          I&apos;ve published it — verify my post →
+          I&apos;ve published it - verify my post →
         </button>
         <p className="mt-2 text-center text-[12px] text-[var(--ink)]/50">
-          Opening the composer doesn&apos;t count — you must publish the post on X first.
+          Opening the composer doesn&apos;t count - you must publish the post on X first.
         </p>
         <div className="mt-4 border-t border-[var(--accent)]/25 pt-4 text-center">
           <button
@@ -194,7 +194,7 @@ export function GenesisPage() {
                 Skipping…
               </span>
             ) : (
-              "Skip for now — continue without claiming credits"
+              "Skip for now - continue without claiming credits"
             )}
           </button>
         </div>

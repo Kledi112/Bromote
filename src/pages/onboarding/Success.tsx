@@ -83,7 +83,7 @@ export function SuccessPage() {
           onClick={() => nav("/onboarding/contact")}
           className="btn-primary mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-[var(--on-accent)]"
         >
-          Continue — last step
+          Continue - last step
           <ArrowRight className="h-5 w-5 text-[var(--on-accent)]/70" aria-hidden="true" />
         </button>
       </Card>

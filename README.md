@@ -1,4 +1,4 @@
-# Bromote — Pre-Launch Landing Page + Genesis Onboarding
+# Bromote - Pre-Launch Landing Page + Genesis Onboarding
 
 Landing page plus Genesis credit onboarding, built with
 React + TypeScript + Vite + Tailwind CSS v4 + React Router (frontend)
@@ -43,7 +43,7 @@ Locally: Node.js 22 LTS (dev here used npm 11; any recent npm works),
 DNS access for `bromote.app`, and an X Developer app.
 
 > Local dev ran on Node v25; production uses **Node 22 LTS** (even, supported).
-> `package-lock.json` is committed — always deploy with `npm ci`.
+> `package-lock.json` is committed - always deploy with `npm ci`.
 
 ---
 
@@ -54,13 +54,13 @@ npm install
 cp .env.example .env   # then fill in X_CLIENT_ID etc. (see "X OAuth Setup")
 ```
 
-Terminal 1 — backend:
+Terminal 1 - backend:
 
 ```bash
 npm run server         # http://localhost:3000 (SQLite ./data/bromote.db)
 ```
 
-Terminal 2 — frontend:
+Terminal 2 - frontend:
 
 ```bash
 npm run dev            # http://localhost:5173 (proxies /api → :3000)
@@ -82,7 +82,7 @@ NODE_ENV=production npm run server       # serves dist/ + /api on one origin
 ## 3. Tests
 
 ```bash
-npm test               # node:test — validation, atomic awards, API, OAuth edge cases
+npm test               # node:test - validation, atomic awards, API, OAuth edge cases
 ```
 
 Covers: invalid state rejected / valid state accepted / callback errors
@@ -93,14 +93,14 @@ move exactly once, `/api/auth/me` never leaks tokens.
 
 ---
 
-## 4. Neon setup (run in Neon console — manual)
+## 4. Neon setup (run in Neon console - manual)
 
 1. Create a project at [neon.tech](https://neon.tech). **Region: EU**
-   (e.g. `eu-central-1`) — closest to the team and the EC2 region below.
+   (e.g. `eu-central-1`) - closest to the team and the EC2 region below.
 2. Create database `bromote` (default `neondb` is fine too).
 3. Copy the **pooled** connection string, e.g.
    `postgresql://user:pass@ep-xxx.eu-central-1.aws.neon.tech/db?sslmode=require`.
-4. No schema work in the console — migrations apply it (`npm run db:migrate`).
+4. No schema work in the console - migrations apply it (`npm run db:migrate`).
 5. Enable Neon's point-in-time restore / branching (free tier includes basic
    recovery; see §20 Backups for the dump procedure).
 
@@ -109,7 +109,7 @@ or any `VITE_*` variable.
 
 ---
 
-## 5. EC2 setup (run on EC2 — Ubuntu 24.04 LTS)
+## 5. EC2 setup (run on EC2 - Ubuntu 24.04 LTS)
 
 ```bash
 # Node 22 LTS
@@ -128,15 +128,15 @@ sudo -u bromote git clone <your-repo-url> /opt/bromote
 cd /opt/bromote && sudo -u bromote npm ci
 ```
 
-No local PostgreSQL server, no SQLite production dependency path — Neon is
+No local PostgreSQL server, no SQLite production dependency path - Neon is
 the database. `better-sqlite3` stays in `dependencies` only for dev/test.
 
 ---
 
-## 6. Elastic IP (AWS console — manual)
+## 6. Elastic IP (AWS console - manual)
 
 1. EC2 → Elastic IPs → **Allocate** → Associate with the production instance.
-2. Note the address, e.g. `203.0.113.10` — DNS points here, and it survives
+2. Note the address, e.g. `203.0.113.10` - DNS points here, and it survives
    instance stop/start.
 3. Cost note: an Elastic IP is **free while attached to a running instance**;
    AWS charges a small hourly fee for unattached addresses. Release it if you
@@ -146,7 +146,7 @@ Run EC2 and Neon in the same AWS region family (`eu-central-1`) for latency.
 
 ---
 
-## 7. Security Group (AWS console — manual, minimum inbound)
+## 7. Security Group (AWS console - manual, minimum inbound)
 
 | Name    | Port      | Source      | Why                  |
 | ------- | --------- | ----------- | -------------------- |
@@ -157,13 +157,13 @@ Run EC2 and Neon in the same AWS region family (`eu-central-1`) for latency.
 Do **NOT** open 3000, 5173, or 5432. Node listens on `127.0.0.1:3000`;
 PostgreSQL lives in Neon (outbound 443 from EC2).
 
-Outbound: allow all (default) — needed for Neon, X API, npm, Let's Encrypt.
+Outbound: allow all (default) - needed for Neon, X API, npm, Let's Encrypt.
 
 ---
 
-## 8. Hostinger DNS (Hostinger console — manual)
+## 8. Hostinger DNS (Hostinger console - manual)
 
-Zone `bromote.app` — change only these records (leave MX/mail records alone):
+Zone `bromote.app` - change only these records (leave MX/mail records alone):
 
 ```text
 Type  Name  Target              TTL
@@ -176,7 +176,7 @@ before §11 (Certbot needs it).
 
 ---
 
-## 9. Environment variables (on EC2 — manual)
+## 9. Environment variables (on EC2 - manual)
 
 Production secrets live in `/etc/bromote/bromote.env`, root-readable only:
 
@@ -199,7 +199,7 @@ GENESIS_REWARD_CREDITS=250
 GENESIS_REWARD_TIERS=500:50,1000:100,2000:200,*:250
 GENESIS_POOL_TOTAL=5000
 GENESIS_ENDS_AT=2026-10-03T23:59:59.000Z
-GENESIS_POST_TEMPLATE=Just joined @{handle} — the founder-to-founder distribution layer on X. Building something? I'm getting in early. 🚀
+GENESIS_POST_TEMPLATE=Just joined @{handle} - the founder-to-founder distribution layer on X. Building something? I'm getting in early. 🚀
 EOF
 sudo chmod 600 /etc/bromote/bromote.env
 ```
@@ -223,7 +223,7 @@ npm run db:migrate   # apply pending (safe to re-run; skips applied)
 
 The Genesis Pool row is inserted **exactly once** on first migrate/boot
 (`total`/`remaining` from `GENESIS_POOL_TOTAL`, window from
-`GENESIS_ENDS_AT`). Restarts never reset it — balances only move through
+`GENESIS_ENDS_AT`). Restarts never reset it - balances only move through
 atomic redemptions.
 
 Optional: inspect a legacy local SQLite DB before launch (tokens excluded):
@@ -257,7 +257,7 @@ UFW (if enabled) must match the Security Group:
 
 ```bash
 sudo ufw allow 22,80,443/tcp
-# 3000 stays closed — confirm: sudo ufw status
+# 3000 stays closed - confirm: sudo ufw status
 ```
 
 ---
@@ -293,7 +293,7 @@ Or the guarded all-in-one (aborts before restart if anything fails):
 APP_DIR=/opt/bromote bash scripts/deploy.sh
 ```
 
-Rollback (app code only — schema rolls forward, never back):
+Rollback (app code only - schema rolls forward, never back):
 
 ```bash
 cd /opt/bromote && git log --oneline -5
@@ -311,7 +311,7 @@ Production callback (exact, no trailing slash):
 https://bromote.app/api/auth/x/callback
 ```
 
-Scopes stay minimal: `users.read tweet.read offline.access` — no
+Scopes stay minimal: `users.read tweet.read offline.access` - no
 `tweet.write` (V1 posts manually). Keep the localhost callback registered
 alongside for dev. Set `X_REDIRECT_URI` on the server to the HTTPS value
 and restart. See "X OAuth Setup" below for the full console walkthrough.
@@ -347,7 +347,7 @@ sudo tail -f /var/log/nginx/bromote_access.log /var/log/nginx/bromote_error.log
 sudo systemctl restart bromote
 ```
 
-Logs never contain tokens, secrets, session IDs, codes, or verifiers —
+Logs never contain tokens, secrets, session IDs, codes, or verifiers -
 only opaque `sha256` prefixes, user/X IDs, and failure categories.
 
 Backup (manual logical dump; store outside the web root, never in Git):
@@ -364,18 +364,18 @@ pg_dump "$DATABASE_URL" -Fc -f /root/bromote-$(date +%F).dump
 | Symptom | Likely cause |
 | ------- | ------------ |
 | `OAuth expired/invalid` loop | `X_REDIRECT_URI` ≠ console callback (exact match) |
-| Secure cookie not set | behind HTTP — finish §11; check `X-Forwarded-Proto` |
+| Secure cookie not set | behind HTTP - finish §11; check `X-Forwarded-Proto` |
 | `/api/health` → 503 `unavailable` | Neon unreachable / wrong `DATABASE_URL` (see journal) |
 | Certbot fails | DNS not yet pointing at the Elastic IP (§8) |
-| 502 from Nginx | Node down — `systemctl status bromote`, `journalctl -u bromote` |
-| Pool shows 0 after restart | impossible via restart — check for real redemptions in `credit_transactions` |
+| 502 from Nginx | Node down - `systemctl status bromote`, `journalctl -u bromote` |
+| Pool shows 0 after restart | impossible via restart - check for real redemptions in `credit_transactions` |
 
 ---
 
 ## 18. Security audit (pre-launch gate)
 
 No secrets in Git / bundle (`grep` dist for `DATABASE_URL|SESSION_SECRET|
-X_CLIENT_SECRET` — empty); tokens AES-256-GCM encrypted server-side;
+X_CLIENT_SECRET` - empty); tokens AES-256-GCM encrypted server-side;
 session cookie HTTP-only + Secure + SameSite=Lax; OAuth state random,
 PKCE S256, single-use, 10-min expiry; rewards server-decided; awards
 atomic (`FOR UPDATE` + `UNIQUE(user_id)` + `UNIQUE(x_post_id)` +
@@ -389,7 +389,7 @@ logs secret-free.
 
 Follow these steps once in the X Developer Console, then wire the values
 into `.env`. The [X Developer Platform docs](https://docs.x.com/) are the
-source of truth for current console labels — names below describe what to
+source of truth for current console labels - names below describe what to
 look for, not verbatim button text.
 
 ### 1. Create / open the X Developer project
@@ -402,7 +402,7 @@ look for, not verbatim button text.
 
 - Inside the project, add a new **App** (this represents "Bromote").
 - Note the **Client ID**. If the console offers application types, any
-  web-application type works — what matters is step 3.
+  web-application type works - what matters is step 3.
 
 ### 3. Configure OAuth 2.0
 
@@ -424,7 +424,7 @@ http://localhost:3000/api/auth/x/callback
 ```
 
 - The value must match `X_REDIRECT_URI` in `.env` character-for-character
-  (scheme, host, port, path — no trailing slash).
+  (scheme, host, port, path - no trailing slash).
 - For production, add a second URI:
 
 ```text
@@ -438,9 +438,9 @@ https://bromote.app/api/auth/x/callback
 Enable/request exactly these OAuth 2.0 scopes for the app:
 
 ```text
-users.read   — read the authenticated user's identity
-tweet.read   — read the Genesis post for verification
-offline.access — receive a refresh token so verification keeps working
+users.read   - read the authenticated user's identity
+tweet.read   - read the Genesis post for verification
+offline.access - receive a refresh token so verification keeps working
 ```
 
 Do **not** enable `tweet.write` for V1: users publish the Genesis post
@@ -482,13 +482,13 @@ npm run dev      # frontend :5173
 ### 9. Test OAuth locally
 
 1. Open `http://localhost:5173`.
-2. Click **Connect X Account** — you should land on `x.com/i/oauth2/authorize`.
+2. Click **Connect X Account** - you should land on `x.com/i/oauth2/authorize`.
 3. Authorize → redirected to `/onboarding/account` showing your real
    profile image, display name, and `@username`.
 4. Continue → Genesis post → **Post on X** (composer opens, you publish).
 5. Paste the post URL at `/onboarding/verify` → **Verify Post** →
    `/onboarding/success` with credits and live pool numbers.
-6. Refresh — you stay signed in. Verifying again is rejected.
+6. Refresh - you stay signed in. Verifying again is rejected.
 
 ---
 
@@ -506,6 +506,10 @@ The live source of truth is the `genesis_pool` DB row (seeded from
 API is unreachable. Rewards are tiered by average views and server-decided:
 `GENESIS_REWARD_TIERS` (default `500:50,1000:100,2000:200,*:250`) with
 `GENESIS_REWARD_CREDITS` as fallback — the frontend never chooses amounts.
+The suggested post is also server-decided: a 12-variant pool (built in,
+each ending with the `bromote.app` link, each validated to mention Bromote),
+picked stably per account. Override with `GENESIS_POST_TEMPLATES`
+(`||`-separated) or a single `GENESIS_POST_TEMPLATE`.
 
 ## X connect
 
@@ -553,7 +557,7 @@ GET  /api/health              liveness + database check (safe payload)
 - User lookup uses `GET /users/me` (`users.read`); token refresh uses the
   standard refresh grant (`offline.access`). If refresh fails, the stored
   access token is retried once, then the user is asked to reconnect.
-- Free-tier rate limits apply per X's current policy — the verify endpoint
+- Free-tier rate limits apply per X's current policy - the verify endpoint
   is additionally rate-limited server-side (10 attempts / 10 min) so X
   quota can't be burned by spam. The limiter is process-local (single EC2
-  process for V1 — documented, not distributed).
+  process for V1 - documented, not distributed).

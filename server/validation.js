@@ -1,6 +1,6 @@
 /**
  * Pure validation helpers for Genesis verification.
- * No I/O, no DB — fully unit-testable.
+ * No I/O, no DB - fully unit-testable.
  */
 
 /** Extract a tweet/post ID from a user-pasted X URL. Throws with `code`. */
@@ -42,7 +42,7 @@ function normalize(text) {
 /**
  * Deterministic V1 content check: the post must signal the Bromote campaign.
  * - Must contain "bromote" (covers @handle + plain word, any casing).
- * Rejects exact-duplicate farming? No — users may write in their own voice.
+ * Rejects exact-duplicate farming? No - users may write in their own voice.
  */
 export function validatePostContent(text, bromoteUsername = "Bromote") {
   const t = normalize(text);
@@ -51,7 +51,7 @@ export function validatePostContent(text, bromoteUsername = "Bromote") {
     reasons.push(`Post must mention Bromote${bromoteUsername ? ` (@${bromoteUsername})` : ""}.`);
   }
   if (t.trim().length < 10) {
-    reasons.push("Post text looks empty — publish the post first, then verify.");
+    reasons.push("Post text looks empty - publish the post first, then verify.");
   }
   return { ok: reasons.length === 0, reasons };
 }
@@ -69,7 +69,7 @@ export function isPostFresh(postCreatedAtIso, genesisStartedAtIso, toleranceMs =
 
 /**
  * Average impressions across tweets that report public_metrics.
- * Returns 0 for new/quiet accounts — they land in the lowest tier.
+ * Returns 0 for new/quiet accounts - they land in the lowest tier.
  */
 export function avgImpressions(tweets) {
   const nums = (tweets || [])
@@ -111,7 +111,7 @@ export function findGenesisPost(tweets, { genesisStartedAtIso, bromoteUsername =
 
 /**
  * Validate the contact form (final onboarding step). Pure + testable.
- * Marketing consent must be an explicit opt-in — never assumed.
+ * Marketing consent must be an explicit opt-in - never assumed.
  * Returns { ok, error?, code?, clean? }.
  */
 export function validateContact({ firstName, lastName, email, consent }) {

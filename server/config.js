@@ -14,6 +14,40 @@ function str(name, fallback = "") {
   return raw == null || raw === "" ? fallback : raw;
 }
 
+/**
+ * Built-in suggested Genesis posts. Every entry must mention Bromote
+ * (validated by test) — users may still edit freely before publishing.
+ * {handle} is replaced with BROMOTE_X_USERNAME where present.
+ */
+const DEFAULT_GENESIS_TEMPLATES = [
+  "just joined Bromote. basically earning distribution before i need it. bromote.app",
+  "trying Bromote for the next launch. share stuff i actually like now, use the credits later. bromote.app",
+  "joined Bromote today. curious if founder distribution works better when you earn it first. bromote.app",
+  "future me is going to need distribution, so apparently present me has homework. bromote.app",
+  "found Bromote. the idea is simple enough that i wanted to try it. bromote.app",
+  "joined Bromote. no engagement pod stuff, just sharing products i genuinely like and banking credits for later. bromote.app",
+  "i usually hate \u201cpromote each other\u201d things but this one is actually interesting. trying Bromote. bromote.app",
+  "building something for later, earning some distribution for it now. bromote.app",
+  "okay this is clever. help another founder get seen, save the credits for when it\u2019s your turn. bromote.app",
+  "signed up for Bromote. will report back if this saves me from launching into the void again. bromote.app",
+  "trying a different approach to distribution. help other founders first, use the credits when my own project needs it. bromote.app",
+  "joined Bromote before i actually need distribution, which is probably smarter than panicking on launch day. bromote.app",
+];
+
+/**
+ * Resolve the template pool: explicit plural env wins, then an explicitly
+ * set singular env, then the built-in pool.
+ */
+function parseTemplates(pluralRaw, singularRaw, defaults) {
+  const list = String(pluralRaw || "")
+    .split("||")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (list.length) return list;
+  if (singularRaw) return [singularRaw];
+  return [...defaults];
+}
+
 /** Default Genesis end: Oct 3, 23:59:59 UTC of the current year. */
 function defaultEndsAt() {
   const year = new Date().getUTCFullYear();
@@ -86,7 +120,17 @@ export const config = {
   genesisEndsAt: str("GENESIS_ENDS_AT", defaultEndsAt()),
   genesisTemplate: str(
     "GENESIS_POST_TEMPLATE",
-    "Just joined @{handle} — the founder-to-founder distribution layer on X. Building something? I'm getting in early. 🚀"
+    "Just joined @{handle} - the founder-to-founder distribution layer on X. Building something? I'm getting in early. 🚀"
+  ),
+  // Suggested-post pool. Precedence: GENESIS_POST_TEMPLATES (plural, split on
+  // "||") > GENESIS_POST_TEMPLATE (singular, explicit override) > built-ins.
+  // The server picks one per user (stable per account, varied across users).
+  genesisTemplates: parseTemplates(
+    str("GENESIS_POST_TEMPLATES", ""),
+    "GENESIS_POST_TEMPLATE" in process.env
+      ? str("GENESIS_POST_TEMPLATE", "")
+      : "",
+    DEFAULT_GENESIS_TEMPLATES
   ),
 
   frontendUrl: str("FRONTEND_URL", "http://localhost:5173"),
@@ -102,7 +146,7 @@ export function validateConfig() {
       "SESSION_SECRET is missing or shorter than 32 chars. Set a long random value."
     );
   }
-  if (!config.xClientId) warnings.push("X_CLIENT_ID is not set — OAuth will not work until configured.");
+  if (!config.xClientId) warnings.push("X_CLIENT_ID is not set - OAuth will not work until configured.");
   return warnings;
 }
 

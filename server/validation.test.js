@@ -31,7 +31,7 @@ describe("parsePostUrl", () => {
 
 describe("validatePostContent", () => {
   it("accepts natural language mentioning Bromote", () => {
-    const r = validatePostContent("Excited to join Bromote early — founder distribution ftw", "Bromote");
+    const r = validatePostContent("Excited to join Bromote early - founder distribution ftw", "Bromote");
     assert.equal(r.ok, true);
   });
   it("accepts @handle mention (case-insensitive)", () => {
@@ -163,5 +163,29 @@ describe("poolIsOpen", () => {
       poolIsOpen({ ...base, ends_at: "2000-01-01T00:00:00.000Z" }, 250).open,
       false
     );
+  });
+});
+
+describe("genesis template pool", () => {
+  it("every built-in template passes the content check", async () => {
+    // Scrub explicit overrides so the built-in pool is what gets evaluated
+    // (empty strings: dotenv will not override already-set values on import).
+    process.env.GENESIS_POST_TEMPLATES = "";
+    process.env.GENESIS_POST_TEMPLATE = "";
+    const { config } = await import("./config.js");
+    assert.ok(config.genesisTemplates.length >= 10, "pool should hold the full set");
+    for (const t of config.genesisTemplates) {
+      const check = validatePostContent(t, config.bromoteUsername);
+      assert.equal(check.ok, true, `template rejected: ${t.slice(0, 60)}`);
+    }
+  });
+  it("seeded pick is stable per user and varies across users", async () => {
+    const { genesisPostText } = await import("./xapi.js");
+    const { config } = await import("./config.js");
+    assert.equal(genesisPostText(7), genesisPostText(7));
+    assert.equal(genesisPostText("abc"), genesisPostText("abc"));
+    const seen = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => genesisPostText(i)));
+    assert.ok(seen.size > 1, "pool should vary across users");
+    assert.ok(config.genesisTemplates.includes(genesisPostText(3)));
   });
 });

@@ -120,7 +120,7 @@ function openSqliteDatabase(dbPath) {
 }
 
 // ---------------------------------------------------------------------------
-// PostgreSQL backend (production — Neon). Async pg pool with a
+// PostgreSQL backend (production - Neon). Async pg pool with a
 // `prepare()`-shaped façade so application code stays uniform:
 //   await database.prepare("SELECT ... WHERE id = ?").get(id)
 // `?` placeholders are translated to $1, $2, … for pg.
@@ -133,7 +133,7 @@ function translatePlaceholders(sql) {
 
 function normalizePgRow(row) {
   if (!row || typeof row !== "object") return row;
-  // pg returns TIMESTAMPTZ as Date — serialize to ISO strings so the rest of
+  // pg returns TIMESTAMPTZ as Date - serialize to ISO strings so the rest of
   // the app (which compares/returns ISO text) behaves identically to SQLite.
   for (const k of Object.keys(row)) {
     if (row[k] instanceof Date) row[k] = row[k].toISOString();
@@ -143,7 +143,7 @@ function normalizePgRow(row) {
 
 function statementFor(queryFn, sql) {
   // NOTE: never auto-append RETURNING here. Only statements whose SQL
-  // explicitly contains RETURNING get an id back — several tables
+  // explicitly contains RETURNING get an id back - several tables
   // (oauth_pending, oauth_accounts) have no `id` column, and appending
   // blindly crashed production with 42703 (see users/redemptions INSERTs
   // in app.js, which carry an explicit `RETURNING id` instead).
@@ -173,13 +173,13 @@ export { translatePlaceholders, statementFor };
 
 async function createPgDatabase(databaseUrl) {
   const { default: pg } = await import("pg");
-  // BIGINT (int8) comes back as text by default — our credit counters are far
+  // BIGINT (int8) comes back as text by default - our credit counters are far
   // below 2^53, so parse them as numbers to match the SQLite behavior.
   try {
     const types = pg.types;
     if (types && typeof types.setTypeParser === "function") types.setTypeParser(20, (v) => (v == null ? v : Number(v)));
   } catch {
-    // ignore — fall back to Number() coercion at use sites (already in place)
+    // ignore - fall back to Number() coercion at use sites (already in place)
   }
   const pool = new pg.Pool({
     connectionString: databaseUrl,
@@ -242,7 +242,7 @@ export async function openDatabaseAsync(dbPath = config.databaseUrl) {
 async function ensurePgPoolSeeded(database) {
   // Insert-once semantics: if the pool row exists, NEVER touch balances.
   // (Unlike the SQLite dev path, production must not rewrite ends_at or
-  // totals on restart — see PART 27.)
+  // totals on restart - see PART 27.)
   const existing = await database.prepare("SELECT * FROM genesis_pool WHERE id = 1").get();
   if (!existing) {
     const now = nowIso();
@@ -272,7 +272,7 @@ export function seedPool(database) {
     try {
       database.prepare(`ALTER TABLE users ADD COLUMN ${col}`).run();
     } catch {
-      // Column already exists — nothing to do.
+      // Column already exists - nothing to do.
     }
   }
   const now = nowIso();

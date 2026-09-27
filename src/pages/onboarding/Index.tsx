@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/auth.js";
 
-/** /onboarding — route users to the right step based on server state. */
+/** /onboarding - route users to the right step based on server state. */
 export function OnboardingIndex() {
   const { loading, data } = useAuth();
   const nav = useNavigate();

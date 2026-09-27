@@ -73,9 +73,9 @@ export function SkippedPage() {
 
   return (
     <OnboardingShell
-      step="Connected — no credits claimed"
+      step="Connected - no credits claimed"
       title="You're connected."
-      lede="You skipped the Genesis post, so no credits were claimed. Your spot is saved — claim whenever you're ready."
+      lede="You skipped the Genesis post, so no credits were claimed. Your spot is saved - claim whenever you're ready."
     >
       <Card>
         <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--ink)]/60">
@@ -98,9 +98,9 @@ export function SkippedPage() {
               </span>
               <p className="text-[14px] leading-relaxed text-[var(--ink)]/80">
                 {email ? (
-                  <>You&apos;re on the list — we&apos;ll reach you at <span className="font-semibold text-[var(--ink)]">{email}</span>.</>
+                  <>You&apos;re on the list - we&apos;ll reach you at <span className="font-semibold text-[var(--ink)]">{email}</span>.</>
                 ) : (
-                  <>You&apos;re on the list — we&apos;ll email you at launch.</>
+                  <>You&apos;re on the list - we&apos;ll email you at launch.</>
                 )}
               </p>
             </div>
@@ -115,7 +115,7 @@ export function SkippedPage() {
           </>
         ) : (
           <>
-            <p className="text-[15px] font-bold text-[var(--ink)]">Stay in the loop — no credits needed.</p>
+            <p className="text-[15px] font-bold text-[var(--ink)]">Stay in the loop - no credits needed.</p>
             <p className="mt-1 text-[13px] leading-relaxed text-[var(--ink)]/60">
               Leave your email and we&apos;ll notify you at launch. You can still claim your Genesis credits anytime.
             </p>
