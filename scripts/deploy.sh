@@ -9,6 +9,14 @@ SERVICE="${SERVICE:-bromote}"
 echo "[deploy] Working directory: $APP_DIR"
 cd "$APP_DIR"
 
+# Load production env for migrate/build steps that need it.
+if [ -f /etc/bromote/bromote.env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source /etc/bromote/bromote.env
+  set +a
+fi
+
 echo "[deploy] Pulling latest code…"
 git pull --ff-only
 
