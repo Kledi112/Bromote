@@ -4,6 +4,7 @@ import { ArrowRight, Loader2 } from "lucide-react";
 import { api } from "../lib/api";
 import { XLogo } from "./Logo";
 import { useAuth } from "../lib/auth";
+import { XPermissionsNote } from "./XPermissions";
 
 /**
  * Primary CTA. Before auth: starts real X OAuth 2.0 (PKCE) via the server.
@@ -82,6 +83,7 @@ export function ConnectXButton() {
           {error}
         </span>
       )}
+      <XPermissionsNote />
     </div>
   );
 }

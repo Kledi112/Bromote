@@ -4,7 +4,7 @@ import { PageShell } from "../components/PageShell";
 const STEPS = [
   {
     title: "Connect your real X account",
-    body: "Joining starts with a real, active X account. Accounts are analyzed and verified before they can take part.",
+    body: "Joining starts with a real, active X account connected with read-only access (users.read + tweet.read). Bromote can never post, DM, or follow as you — you publish everything yourself, and you can disconnect anytime.",
   },
   {
     title: "Bromote products you genuinely like",

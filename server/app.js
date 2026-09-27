@@ -193,6 +193,37 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     return config.isProd ? "" : config.frontendUrl.replace(/\/$/, "");
   }
 
+  // ---------- OAuth: public permission transparency ----------
+  // No auth, no rate-limit: lets visitors see exactly what connecting
+  // requests BEFORE they leave for X. Copy here is the source of truth.
+  const SCOPE_EXPLANATIONS = {
+    'users.read': 'Read your X profile (ID, username, display name, avatar)',
+    'tweet.read': 'Read your posts to verify the Genesis post you submit',
+    'offline.access': 'Keep you signed in (refresh token, so no re-login)',
+  };
+  app.get('/api/auth/x/permissions', (req, res) => {
+    void req;
+    const scopes = String(config.xScopes || '').split(/\s+/).map((x) => x.trim()).filter(Boolean);
+    return res.json({
+      scopes,
+      readOnly: true,
+      details: scopes.map((scope) => ({
+        scope,
+        description: SCOPE_EXPLANATIONS[scope] || 'Requested by the X app',
+      })),
+      weAccess: [
+        'Your X user ID, username, display name and avatar',
+        'Your public posts - only to verify the Genesis post you submit',
+      ],
+      weNeverDo: [
+        'Never post, repost, like, follow or DM as you (no tweet.write scope)',
+        'Never read your DMs or email address',
+        'Never sell tokens or profile data',
+      ],
+      revocable: 'Disconnect anytime in one click. You can also revoke access in X Settings -> Connected apps.',
+    });
+  });
+
   // ---------- OAuth: start ----------
   app.get(
     "/api/auth/x/start",

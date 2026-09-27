@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { ConnectXButton } from "./ConnectXButton";
 import { HeroVisual } from "./HeroVisual";
-import { TrustRow } from "./TrustRow";
 
 export function Hero() {
   return (
@@ -11,7 +10,7 @@ export function Hero() {
           Genesis Pool now open
         </p>
 
-        <h1 className="hero-headline mt-4 sm:mt-6 text-[var(--ink)]">
+        <h1 className="hero-headline mt-4 sm:mt-3 text-[var(--ink)]">
           <span className="block sm:inline">The founder-to-founder</span>
           <br className="hidden sm:block" />{" "}
           <span className="block sm:inline">
@@ -40,8 +39,6 @@ export function Hero() {
           </Link>
           .
         </p>
-
-        <TrustRow />
       </div>
 
       <HeroVisual />

@@ -16,6 +16,15 @@ export type MeResponse = {
   pool?: { total: number; remaining: number; status: string; endsAt: string | null } | null;
 };
 
+export type XPermissions = {
+  scopes: string[];
+  readOnly: boolean;
+  details: { scope: string; description: string }[];
+  weAccess: string[];
+  weNeverDo: string[];
+  revocable: string;
+};
+
 export type GenesisStatus = {
   pool: { total: number; remaining: number; status: string; endsAt: string | null } | null;
   reward: number;
@@ -59,6 +68,9 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   me(): Promise<MeResponse> {
     return req<MeResponse>("/api/auth/me");
+  },
+  permissions(): Promise<XPermissions> {
+    return req<XPermissions>("/api/auth/x/permissions");
   },
   startOAuth(): Promise<{ url: string }> {
     return req<{ url: string }>("/api/auth/x/start");
