@@ -13,7 +13,8 @@ dist-ssr
 *.local
 
 # Secrets + local state (never commit)
-.env*
+.env
+.env.*
 data/
 *.db
 *.db-wal
