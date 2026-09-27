@@ -8,6 +8,7 @@ const LINKS = [
   { to: "/how-it-works", label: "How it works" },
   { to: "/rules", label: "Rules" },
   { to: "/about", label: "About" },
+  { to: "/terms", label: "Terms" },
 ];
 
 export function Navbar() {

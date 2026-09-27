@@ -183,13 +183,6 @@ export function ContactPage() {
               "Notify me at launch"
             )}
           </button>
-          <button
-            type="button"
-            onClick={() => nav("/")}
-            className="mt-3 w-full text-center text-[13px] text-[var(--ink)]/50 underline-offset-4 hover:underline"
-          >
-            Skip for now
-          </button>
         </form>
       </Card>
     </OnboardingShell>

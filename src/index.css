@@ -104,3 +104,71 @@ body {
   outline: 2px solid rgba(113, 134, 154, 0.9);
   outline-offset: 2px;
 }
+
+/* ---------- legal reading pages ---------- */
+/* Restrained article typography. Left-aligned body, comfortable measure,
+   same Bromote tokens. No gradients, glow, or decorative treatment. */
+.legal-article {
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.legal-article h2 {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  margin: 2.25rem 0 0.6rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.legal-article h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.legal-article p {
+  margin: 0.7rem 0;
+}
+
+.legal-article ul {
+  margin: 0.7rem 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.legal-article li {
+  margin: 0.35rem 0;
+  padding-left: 0.25rem;
+}
+
+.legal-article li::marker {
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.legal-article a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.legal-article a:hover {
+  text-decoration-color: var(--ink);
+}
+
+.legal-article strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.legal-updated {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 13px;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}

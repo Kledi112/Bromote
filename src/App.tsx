@@ -4,7 +4,21 @@ import { AboutPage } from "./pages/About";
 import { HomePage } from "./pages/Home";
 import { HowItWorksPage } from "./pages/HowItWorks";
 import { RulesPage } from "./pages/Rules";
+import { TermsPage } from "./pages/legal/Terms";
+import { PrivacyPage } from "./pages/legal/Privacy";
+import { CreditsPage } from "./pages/legal/Credits";
+import { DeleteAccountPage } from "./pages/legal/DeleteAccount";
+import { PublicContactPage } from "./pages/legal/Contact";
 import { OnboardingIndex } from "./pages/onboarding/Index";
+import {
+  PreviewAccount,
+  PreviewContact,
+  PreviewGenesis,
+  PreviewIndex,
+  PreviewSkipped,
+  PreviewSuccess,
+  PreviewVerify,
+} from "./pages/onboarding/Preview";
 import { AccountPage } from "./pages/onboarding/Account";
 import { GenesisPage } from "./pages/onboarding/Genesis";
 import { VerifyPage } from "./pages/onboarding/Verify";
@@ -53,6 +67,11 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/how-it-works" element={<HowItWorksPage />} />
           <Route path="/rules" element={<RulesPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/credits" element={<CreditsPage />} />
+          <Route path="/delete-account" element={<DeleteAccountPage />} />
+          <Route path="/contact" element={<PublicContactPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/onboarding" element={<OnboardingIndex />} />
           <Route path="/onboarding/account" element={<AccountPage />} />
@@ -61,6 +80,14 @@ export default function App() {
           <Route path="/onboarding/skipped" element={<SkippedPage />} />
           <Route path="/onboarding/contact" element={<ContactPage />} />
           <Route path="/onboarding/success" element={<SuccessPage />} />
+          {/* Zero-cost mobile preview: mock data, no auth, no X API calls. */}
+          <Route path="/preview/onboarding" element={<PreviewIndex />} />
+          <Route path="/preview/onboarding/account" element={<PreviewAccount />} />
+          <Route path="/preview/onboarding/genesis" element={<PreviewGenesis />} />
+          <Route path="/preview/onboarding/verify" element={<PreviewVerify />} />
+          <Route path="/preview/onboarding/success" element={<PreviewSuccess />} />
+          <Route path="/preview/onboarding/skipped" element={<PreviewSkipped />} />
+          <Route path="/preview/onboarding/contact" element={<PreviewContact />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </AuthProvider>

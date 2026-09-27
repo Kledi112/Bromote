@@ -1,5 +1,15 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { Navbar } from "./Navbar";
+
+const LEGAL_LINKS = [
+  { to: "/terms", label: "Terms" },
+  { to: "/privacy", label: "Privacy" },
+  { to: "/rules", label: "Rules" },
+  { to: "/credits", label: "Credits" },
+  { to: "/contact", label: "Contact" },
+  { to: "/delete-account", label: "Delete Account" },
+];
 
 /** Shared shell for subpages: same background language, header, quiet footer. */
 export function PageShell({ title, lede, children }: { title?: string; lede?: string; children: ReactNode }) {
@@ -25,7 +35,17 @@ export function PageShell({ title, lede, children }: { title?: string; lede?: st
         <div className={hasHeader ? "mt-12" : ""}>{children}</div>
       </main>
       <footer className="relative z-10 mx-auto w-full max-w-[1240px] px-6 pb-8 text-center">
-        <p className="font-serif text-[13px] italic text-[var(--ink)]/60">Built by founders, for founders.</p>
+        <nav
+          aria-label="Legal"
+          className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-medium text-[var(--ink)]/60"
+        >
+          {LEGAL_LINKS.map((link) => (
+            <Link key={link.to} to={link.to} className="transition-colors hover:text-[var(--ink)]">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <p className="mt-3 font-serif text-[13px] italic text-[var(--ink)]/60">Built by founders, for founders.</p>
       </footer>
     </div>
   );

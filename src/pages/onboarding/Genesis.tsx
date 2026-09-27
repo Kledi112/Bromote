@@ -143,7 +143,7 @@ export function GenesisPage() {
         )}
 
         <div className="mt-4 rounded-xl border border-[var(--accent)]/25 bg-[var(--bg)]/60 p-4">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--ink)]/50">
+          <p className="whitespace-nowrap text-[10.5px] font-medium uppercase tracking-[0.06em] text-[var(--ink)]/50">
             Suggested post — edit it in your own voice
           </p>
           <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--ink)]">{status.postTemplate}</p>
@@ -151,11 +151,11 @@ export function GenesisPage() {
 
         <ErrorNote message={error} />
 
-        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+        <div className="mt-4 flex flex-col items-center gap-2.5 sm:flex-row sm:items-stretch">
           <button
             type="button"
             onClick={copy}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-[var(--accent)]/40 px-6 text-[14.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--accent)]/15"
+            className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl border border-blue-500/70 px-6 text-[14.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-blue-500/10 sm:w-auto sm:flex-1"
           >
             {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
             {copied ? "Copied" : "Copy post"}
@@ -164,7 +164,7 @@ export function GenesisPage() {
             href={status.composeUrl}
             target="_blank"
             rel="noreferrer"
-            className="btn-primary flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-[var(--on-accent)]"
+            className="btn-primary flex h-[54px] w-full items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-[var(--on-accent)] sm:w-auto sm:flex-1"
           >
             Post on X
             <ArrowRight className="h-5 w-5 text-[var(--on-accent)]/70" aria-hidden="true" />

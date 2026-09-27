@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ConnectXButton } from "./ConnectXButton";
 import { HeroVisual } from "./HeroVisual";
 import { TrustRow } from "./TrustRow";
@@ -27,6 +28,18 @@ export function Hero() {
         <div className="mt-4 sm:mt-7 flex w-full justify-center">
           <ConnectXButton />
         </div>
+
+        <p className="mt-3 text-[9.6px] leading-relaxed text-[var(--ink)]/50 sm:whitespace-nowrap">
+          By continuing, you agree to the{" "}
+          <Link to="/terms" className="underline underline-offset-4 hover:text-[var(--ink)]/80">
+            Terms of Service
+          </Link>{" "}
+          and acknowledge the{" "}
+          <Link to="/privacy" className="underline underline-offset-4 hover:text-[var(--ink)]/80">
+            Privacy Policy
+          </Link>
+          .
+        </p>
 
         <TrustRow />
       </div>

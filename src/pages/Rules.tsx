@@ -1,27 +1,50 @@
 import { Link } from "react-router-dom";
-import { BadgeCheck, Coins, HeartOff, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Coins, Flag, Heart, Megaphone, Scale, ShieldCheck, UserCheck } from "lucide-react";
 import { PageShell } from "../components/PageShell";
+import { useLegalMeta } from "./legal/legal";
 
 const GROUPS: { heading: string; items: string[]; icon: typeof ShieldCheck }[] = [
+  {
+    heading: "Promote selectively",
+    icon: Heart,
+    items: [
+      "Share products you genuinely like.",
+      "Bromote is not designed to turn your X timeline into an advertising feed.",
+      "Bromote at your own pace — once a day, once a week, once a month, or only when something genuinely fits your audience.",
+    ],
+  },
   {
     heading: "Real accounts",
     icon: ShieldCheck,
     items: [
       "Real, active X accounts only.",
       "Accounts are analyzed and verified.",
+      "No fake accounts, bot farms, or purchased engagement.",
+      "No impersonation of another person, company, or X account.",
       "Accounts attempting to farm credits can be restricted or removed.",
     ],
   },
   {
     heading: "No engagement farming",
-    icon: HeartOff,
+    icon: UserCheck,
     items: [
       "No credits for likes.",
       "No credits for reposts.",
       "No credits for replies.",
       "No credits for follows.",
+      "No artificial views.",
       "No like-for-like behavior.",
       "No repost-for-repost behavior.",
+    ],
+  },
+  {
+    heading: "Independent posts",
+    icon: Megaphone,
+    items: [
+      "Promotional posts should feel like genuine independent recommendations.",
+      "Suggested copy may be edited — use your own voice.",
+      "No identical mass copy across promotions.",
+      "Bromote promotions should be selective and genuine.",
     ],
   },
   {
@@ -29,8 +52,27 @@ const GROUPS: { heading: string; items: string[]; icon: typeof ShieldCheck }[] =
     icon: BadgeCheck,
     items: [
       "No spam campaigns.",
-      "No identical mass copy across promotions.",
-      "Bromote promotions should be selective and genuine.",
+      "No fraud, scams, illegal products, or malicious content.",
+      "No misleading claims or abusive activity.",
+      "Bromote may review or reject campaigns.",
+    ],
+  },
+  {
+    heading: "No manipulation",
+    icon: Scale,
+    items: [
+      "No attempts to game account tiers, views, or credit calculations.",
+      "No attempts to bypass campaign verification or redemption systems.",
+      "No duplicate rewards — one eligible action cannot be redeemed repeatedly.",
+    ],
+  },
+  {
+    heading: "Respect X",
+    icon: Flag,
+    items: [
+      "Users remain responsible for complying with X rules.",
+      "You remain responsible for what you publish.",
+      "Bromote is independent and not affiliated with X Corp.",
     ],
   },
   {
@@ -39,13 +81,19 @@ const GROUPS: { heading: string; items: string[]; icon: typeof ShieldCheck }[] =
     items: [
       "Credits cannot be purchased.",
       "Credits are earned through valid distribution only.",
+      "Credits have no cash value and cannot be withdrawn, sold, or transferred outside Bromote.",
     ],
   },
 ];
 
 export function RulesPage() {
+  useLegalMeta(
+    "Rules",
+    "The Bromote rules: selective promotion, real accounts, no engagement farming, and how credits stay honest."
+  );
   return (
     <PageShell
+      title="Bromote Rules"
       lede="Bromote rewards genuine distribution. Everything below keeps the network honest."
     >
       <div className="space-y-3">
@@ -106,6 +154,15 @@ export function RulesPage() {
           );
         })}
       </div>
+
+      <p className="mt-10 rounded-2xl border border-[var(--accent)]/20 bg-[var(--surface)]/60 px-5 py-4 text-[14px] leading-relaxed text-[var(--ink)]/75 sm:px-6">
+        Bromote may suspend accounts or reverse credits when activity clearly violates these
+        rules. How credits work is explained in the{" "}
+        <Link to="/credits" className="font-semibold text-[var(--ink)] underline underline-offset-4">
+          Credits Policy
+        </Link>
+        .
+      </p>
 
       <nav
         aria-label="Related pages"

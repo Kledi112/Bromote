@@ -1,15 +1,5 @@
 import { Link } from "react-router-dom";
-import { Layers } from "lucide-react";
 import { PageShell } from "../components/PageShell";
-
-const NOT_REPLACING = [
-  "Product Hunt",
-  "Launch directories",
-  "Founders' own websites",
-  "Waitlist tools",
-  "Changelogs",
-  "Other publishing platforms",
-];
 
 const LOOP = [
   "Promote products you genuinely like.",
@@ -68,30 +58,6 @@ export function AboutPage() {
             At your own pace. No need to flood your timeline. Bromote once a day, once a
             week, once a month, whatever fits how you use X and when you’ll need
             distribution yourself.
-          </p>
-        </section>
-
-        {/* Publishing layer */}
-        <section>
-          <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--ink)]/50">
-            Where it fits
-          </p>
-          <p className="mt-4 text-[15.5px] font-semibold text-[var(--ink)]">
-            Bromote does not replace how you publish.
-          </p>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {NOT_REPLACING.map((item) => (
-              <li
-                key={item}
-                className="rounded-xl border border-[var(--accent)]/20 bg-[var(--surface)] px-4 py-3 text-[14.5px] text-[var(--ink)]/70"
-              >
-                {item}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 flex items-center justify-center gap-2.5 rounded-2xl border border-[var(--accent)]/20 bg-[var(--surface)]/60 px-5 py-4 text-center text-[15px] font-medium text-[var(--ink)]">
-            <Layers className="h-4 w-4 shrink-0 text-[var(--ink)]/60" aria-hidden="true" />
-            Bromote sits on top of them as a distribution layer.
           </p>
         </section>
 
