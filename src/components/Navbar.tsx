@@ -3,11 +3,12 @@ import { Menu, X } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { BromoteMark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { X_URL } from "../config/social";
 
 const LINKS = [
+  { to: "/about", label: "About" },
   { to: "/how-it-works", label: "How it works" },
   { to: "/rules", label: "Rules" },
-  { to: "/about", label: "About" },
   { to: "/terms", label: "Terms" },
 ];
 
@@ -53,6 +54,14 @@ export function Navbar() {
               {link.label}
             </NavLink>
           ))}
+          <a
+            href={X_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13.5px] font-medium text-[var(--ink)]/70 transition-colors duration-200 hover:text-[var(--ink)]"
+          >
+            Follow us on X
+          </a>
         </div>
         <div className="flex flex-none items-center justify-end gap-2 sm:flex-1 sm:gap-3">
           <p className="hidden whitespace-nowrap text-right font-serif text-[13px] italic text-[var(--ink)]/80 sm:block">
@@ -113,6 +122,14 @@ export function Navbar() {
                 {link.label}
               </NavLink>
             ))}
+            <a
+              href={X_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="border-b border-[var(--accent)]/25 py-5 text-[32px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+            >
+              Follow us on X
+            </a>
           </nav>
 
           <p className="px-8 pb-10 text-center font-serif text-[14px] italic text-[var(--ink)]/70">

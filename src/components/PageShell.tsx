@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Navbar } from "./Navbar";
+import { X_DISPLAY, X_URL } from "../config/social";
 
 const LEGAL_LINKS = [
   { to: "/terms", label: "Terms" },
@@ -45,7 +46,18 @@ export function PageShell({ title, lede, children }: { title?: string; lede?: st
             </Link>
           ))}
         </nav>
-        <p className="mt-3 font-serif text-[13px] italic text-[var(--ink)]/60">Built by founders, for founders.</p>
+        <p className="mt-4 text-[13.5px] text-[var(--ink)]/70">
+          Follow us on X —{" "}
+          <a
+            href={X_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[var(--ink)] underline underline-offset-4 hover:opacity-80"
+          >
+            {X_DISPLAY}
+          </a>
+        </p>
+        <p className="mt-2 font-serif text-[13px] italic text-[var(--ink)]/60">Built by founders, for founders.</p>
       </footer>
     </div>
   );

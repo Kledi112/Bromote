@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeftRight, ArrowRight, BadgeCheck, Check, Copy, Info, PartyPopper, Radar } from "lucide-react";
 import { Card, OnboardingShell } from "../../components/OnboardingShell";
+import { X_DISPLAY, X_URL } from "../../config/social";
 
 const MOCK_USER = {
   displayName: "Preview Founder",
@@ -149,7 +150,7 @@ export function PreviewGenesis() {
             Copy post
           </button>
           <span className="btn-primary flex h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-[var(--on-accent)] sm:w-auto sm:flex-1">
-            Post on X
+            Post on X to claim credits!
             <ArrowRight className="h-5 w-5 text-[var(--on-accent)]/70" aria-hidden="true" />
           </span>
         </div>
@@ -247,6 +248,17 @@ export function PreviewSuccess() {
         <div className="mt-5 rounded-xl border border-[var(--accent)]/25 p-4 text-center">
           <p className="text-[14.5px] font-semibold text-[var(--ink)]">Your credits are ready.</p>
           <p className="mt-1 text-[13.5px] text-[var(--ink)]/70">Bromote is opening soon.</p>
+          <p className="mt-2 text-[13.5px] text-[var(--ink)]/70">
+            Follow us on X for launch updates —{" "}
+            <a
+              href={X_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-[var(--ink)] underline underline-offset-4 hover:opacity-80"
+            >
+              {X_DISPLAY}
+            </a>
+          </p>
         </div>
         <Link
           to="/preview/onboarding/contact"

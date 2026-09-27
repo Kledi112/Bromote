@@ -166,7 +166,7 @@ export function GenesisPage() {
             rel="noreferrer"
             className="btn-primary flex h-[54px] w-full items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-[var(--on-accent)] sm:w-auto sm:flex-1"
           >
-            Post on X
+            Post on X to claim credits!
             <ArrowRight className="h-5 w-5 text-[var(--on-accent)]/70" aria-hidden="true" />
           </a>
         </div>

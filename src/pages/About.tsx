@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { PageShell } from "../components/PageShell";
+import { X_DISPLAY, X_URL } from "../config/social";
 
 const LOOP = [
   "Promote products you genuinely like.",
@@ -58,6 +59,27 @@ export function AboutPage() {
             At your own pace. No need to flood your timeline. Bromote once a day, once a
             week, once a month, whatever fits how you use X and when you’ll need
             distribution yourself.
+          </p>
+        </section>
+
+        {/* Follow */}
+        <section className="rounded-2xl border border-[var(--accent)]/20 bg-[var(--surface)] px-5 py-5 text-center sm:px-6">
+          <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--ink)]/50">
+            Follow along
+          </p>
+          <p className="mt-2 text-[15.5px] font-semibold text-[var(--ink)]">
+            Follow us on X —{" "}
+            <a
+              href={X_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-4 hover:opacity-80"
+            >
+              {X_DISPLAY}
+            </a>
+          </p>
+          <p className="mx-auto mt-1 max-w-[480px] text-[14px] leading-relaxed text-[var(--ink)]/70">
+            Launch updates, Genesis Pool news, and founder distribution notes.
           </p>
         </section>
 
