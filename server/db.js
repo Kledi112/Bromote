@@ -142,9 +142,12 @@ function normalizePgRow(row) {
 }
 
 function statementFor(queryFn, sql) {
+  // NOTE: never auto-append RETURNING here. Only statements whose SQL
+  // explicitly contains RETURNING get an id back — several tables
+  // (oauth_pending, oauth_accounts) have no `id` column, and appending
+  // blindly crashed production with 42703 (see users/redemptions INSERTs
+  // in app.js, which carry an explicit `RETURNING id` instead).
   const text = translatePlaceholders(sql);
-  const isInsert = /^\s*insert\s+into/i.test(sql) && !/returning\s+/i.test(sql);
-  const runText = isInsert ? `${text} RETURNING id` : text;
   return {
     async get(...params) {
       const res = await queryFn(text, params);
@@ -155,15 +158,18 @@ function statementFor(queryFn, sql) {
       return res.rows.map(normalizePgRow);
     },
     async run(...params) {
-      const res = await queryFn(runText, params);
+      const res = await queryFn(text, params);
       let lastInsertRowid = null;
-      if (isInsert && res.rows && res.rows[0] != null) {
+      if (res.rows && res.rows[0] != null && res.rows[0].id != null) {
         lastInsertRowid = Number(res.rows[0].id);
       }
       return { lastInsertRowid, changes: typeof res.rowCount === "number" ? res.rowCount : 0 };
     },
   };
 }
+
+// Exported for regression tests (stub queryFn, no live database needed).
+export { translatePlaceholders, statementFor };
 
 async function createPgDatabase(databaseUrl) {
   const { default: pg } = await import("pg");

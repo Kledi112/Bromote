@@ -124,7 +124,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     );
     const avg = avgImpressions(tweets);
     const reward = rewardForAvgViews(avg, config.genesisTiers) ?? config.genesisReward;
-    database
+    await database
       .prepare("UPDATE users SET genesis_reward = ?, genesis_avg_views = ?, updated_at = ? WHERE id = ?")
       .run(reward, avg, nowIso(), userId);
     return { avg, reward };
@@ -189,7 +189,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       const codeVerifier = generateCodeVerifier();
       const now = new Date();
       const expires = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
-      database
+      await database
         .prepare("INSERT INTO oauth_pending (state, code_verifier, created_at, expires_at) VALUES (?, ?, ?, ?)")
         .run(state, codeVerifier, now.toISOString(), expires);
       // prune expired
@@ -214,7 +214,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
         log("OAuth callback: missing code/state");
         return fail("X connection failed. Please try again.");
       }
-      const pending = database
+      const pending = await database
         .prepare("SELECT * FROM oauth_pending WHERE state = ?")
         .get(String(state));
       if (!pending) {
@@ -252,16 +252,16 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       const now = nowIso();
       let user = await database.prepare("SELECT * FROM users WHERE x_user_id = ?").get(xu.id);
       if (!user) {
-        const info = database
+        const info = await database
           .prepare(
             `INSERT INTO users (x_user_id, x_username, x_display_name, x_profile_image_url, x_connected_at, genesis_status, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, 'connected', ?, ?)`
+             VALUES (?, ?, ?, ?, ?, 'connected', ?, ?) RETURNING id`
           )
           .run(xu.id, xu.username, xu.displayName, xu.profileImageUrl, now, now, now);
         user = await database.prepare("SELECT * FROM users WHERE id = ?").get(info.lastInsertRowid);
         log("X account connected", { x_user: sha256short(xu.id), username: xu.username });
       } else {
-        database
+        await database
           .prepare(
             `UPDATE users SET x_username = ?, x_display_name = ?, x_profile_image_url = ?, x_connected_at = ?, updated_at = ? WHERE id = ?`
           )
@@ -273,7 +273,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       const expiresAt = tokens.expires_in
         ? new Date(Date.now() + Number(tokens.expires_in) * 1000).toISOString()
         : null;
-      database
+      await database
         .prepare(
           `INSERT INTO oauth_accounts (user_id, access_token_enc, refresh_token_enc, scope, expires_at, updated_at)
            VALUES (?, ?, ?, ?, ?, ?)
@@ -292,7 +292,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
 
       const sid = generateSessionId();
       const sessExp = new Date(Date.now() + config.sessionDays * 24 * 3600 * 1000).toISOString();
-      database
+      await database
         .prepare("INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
         .run(sid, user.id, now, sessExp);
       setSessionCookie(res, sid);
@@ -307,7 +307,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   app.get("/api/auth/me", async (req, res) => {
     const s = await getSession(req);
     if (!s) return res.json({ authenticated: false, user: null });
-    const redemption = database
+    const redemption = await database
       .prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?")
       .get(s.user.id);
     return res.json({
@@ -360,7 +360,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     const user = await database.prepare("SELECT * FROM users WHERE id = ?").get(req.session.user.id);
     const now = nowIso();
     if (!user.genesis_started_at) {
-      database
+      await database
         .prepare("UPDATE users SET genesis_started_at = ?, genesis_status = 'in_progress', updated_at = ? WHERE id = ?")
         .run(now, now, user.id);
       log("Genesis redemption started", { x_user: sha256short(user.x_user_id) });
@@ -393,7 +393,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
         const expiresAt = data.expires_in
           ? new Date(Date.now() + Number(data.expires_in) * 1000).toISOString()
           : acct.expires_at;
-        database
+        await database
           .prepare(
             "UPDATE oauth_accounts SET access_token_enc = ?, refresh_token_enc = COALESCE(?, refresh_token_enc), expires_at = ?, updated_at = ? WHERE user_id = ?"
           )
@@ -716,7 +716,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
 
   app.get("/api/genesis/redemption", requireAuth, async (req, res) => {
     const r = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(req.session.user.id);
-    const txs = database
+    const txs = await database
       .prepare("SELECT * FROM credit_transactions WHERE user_id = ? ORDER BY id ASC")
       .all(req.session.user.id);
     return res.json({ redemption: r || null, transactions: txs });
@@ -750,7 +750,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       return res.status(400).json({ error: check.error, code: check.code });
     }
     const now = nowIso();
-    database
+    await database
       .prepare(
         `UPDATE users SET first_name = ?, last_name = ?, email = ?, marketing_consent = 1, marketing_consented_at = ?, updated_at = ? WHERE id = ?`
       )
@@ -886,7 +886,7 @@ async function awardGenesisPg({ database, userId, tweetId, reward }) {
       const ins = await tx
         .prepare(
           `INSERT INTO genesis_redemptions (user_id, x_post_id, reward_amount, status, created_at, verified_at)
-           VALUES (?, ?, ?, 'verified', ?, ?)`
+           VALUES (?, ?, ?, 'verified', ?, ?) RETURNING id`
         )
         .run(userId, String(tweetId), reward, now, now);
       redemptionId = ins.lastInsertRowid;

@@ -55,3 +55,22 @@ async function shutdown(signal) {
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
+
+// A single bad query must never take down the whole service: log loudly
+// (journald picks this up for alerting) and keep serving. The failed
+// request itself still gets a 500 via Express error handling.
+process.on("unhandledRejection", (err) => {
+  console.error(
+    new Date().toISOString(),
+    "[bromote] UNHANDLED REJECTION (process kept alive):",
+    err && err.message ? err.message : err
+  );
+});
+process.on("uncaughtException", (err) => {
+  console.error(
+    new Date().toISOString(),
+    "[bromote] UNCAUGHT EXCEPTION — exiting for systemd restart:",
+    err && err.message ? err.message : err
+  );
+  process.exit(1);
+});
