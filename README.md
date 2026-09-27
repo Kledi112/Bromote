@@ -507,7 +507,7 @@ API is unreachable. Rewards are tiered by average views and server-decided:
 `GENESIS_REWARD_TIERS` (default `500:50,1000:100,2000:200,*:250`) with
 `GENESIS_REWARD_CREDITS` as fallback — the frontend never chooses amounts.
 The suggested post is also server-decided: a 12-variant pool (built in,
-each ending with the `bromote.app` link, each validated to mention Bromote),
+each ending with the `bromote.app` link, each validated to contain the link),
 picked stably per account. Override with `GENESIS_POST_TEMPLATES`
 (`||`-separated) or a single `GENESIS_POST_TEMPLATE`.
 

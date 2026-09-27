@@ -91,9 +91,11 @@ export async function fetchXUser({ accessToken, fetchImpl = fetch }) {
 /** Fetch a single tweet by ID using the user's token (tweet.read). */
 export async function fetchTweet({ tweetId, accessToken, fetchImpl = fetch }) {
   const base = "https://api.x.com/2/tweets";
+  // `entities` is required: X shortens links to t.co in `text`, so the
+  // bromote.app link is only visible via entities.urls[].expanded_url.
   const url =
     `${base}/${encodeURIComponent(tweetId)}` +
-    `?tweet.fields=author_id,created_at,text&expansions=author_id&user.fields=id,username`;
+    `?tweet.fields=author_id,created_at,text,entities&expansions=author_id&user.fields=id,username`;
   const res = await fetchImpl(url, { headers: { Authorization: `Bearer ${accessToken}` } });
   const data = await res.json().catch(() => ({}));
   if (res.status === 404) {
@@ -123,12 +125,15 @@ export async function fetchTweet({ tweetId, accessToken, fetchImpl = fetch }) {
   let authorUsername = null;
   const inc = Array.isArray(data.includes?.users) ? data.includes.users : [];
   if (inc.length > 0 && inc[0].username) authorUsername = inc[0].username;
+  const urls = Array.isArray(t.entities?.urls) ? t.entities.urls : [];
   return {
     id: String(t.id),
     authorId: String(t.author_id),
     authorUsername,
     text: String(t.text || ""),
     createdAt: t.created_at || null,
+    urls,
+    entities: t.entities || null,
   };
 }
 
@@ -136,8 +141,9 @@ export async function fetchTweet({ tweetId, accessToken, fetchImpl = fetch }) {
 export async function fetchUserRecentTweets({ xUserId, accessToken, sinceIso = null, fetchImpl = fetch }) {
   const params = new URLSearchParams({
     max_results: "10",
-    // public_metrics rides on the same owned-read - no extra call.
-    "tweet.fields": "author_id,created_at,text,public_metrics",
+    // public_metrics + entities ride on the same owned-read - no extra call.
+    // entities is required: X shortens links to t.co in `text`.
+    "tweet.fields": "author_id,created_at,text,public_metrics,entities",
     // Replies and retweets get a fraction of the reach and would drag the
     // average far below the account's real per-post views. The Genesis post
     // itself is always an original post, so verification is unaffected.
@@ -169,6 +175,8 @@ export async function fetchUserRecentTweets({ xUserId, accessToken, sinceIso = n
     text: String(t.text || ""),
     createdAt: t.created_at || null,
     publicMetrics: t.public_metrics || null,
+    urls: Array.isArray(t.entities?.urls) ? t.entities.urls : [],
+    entities: t.entities || null,
   }));
 }
 

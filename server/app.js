@@ -31,6 +31,25 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   app.use(express.json({ limit: "64kb" }));
   app.set("trust proxy", 1);
 
+  // ---------- security headers (defense-in-depth; Nginx duplicates in prod) ----------
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; " +
+        "script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; " +
+        "connect-src 'self'; form-action 'self'"
+    );
+    if (config.isProd) {
+      res.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
+    }
+    next();
+  });
+
   // ---------- cookies (no dependency) ----------
   function parseCookies(req) {
     const out = {};
@@ -201,7 +220,15 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   );
 
   // ---------- OAuth: callback ----------
-  app.get("/api/auth/x/callback", async (req, res) => {
+  // Rate-limited per IP: prevents state-enumeration + user-creation churn.
+  app.get(
+    "/api/auth/x/callback",
+    rateLimit({
+      max: 30,
+      windowMs: 10 * 60 * 1000,
+      key: (req) => `callback:${req.ip || "?"}`,
+    }),
+    async (req, res) => {
     const { code, state, error } = req.query;
     const base = frontendBase(req);
     const fail = (msg) => res.redirect(`${base}/?error=${encodeURIComponent(msg)}`);
@@ -295,13 +322,28 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       await database
         .prepare("INSERT INTO sessions (id, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)")
         .run(sid, user.id, now, sessExp);
+      // Hygiene: drop expired sessions + cap live sessions per user (max 10 newest).
+      try {
+        await database.prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
+        const rows = await database
+          .prepare("SELECT id FROM sessions WHERE user_id = ? ORDER BY created_at DESC")
+          .all(user.id);
+        if (Array.isArray(rows) && rows.length > 10) {
+          for (const r of rows.slice(10)) {
+            await database.prepare("DELETE FROM sessions WHERE id = ?").run(r.id);
+          }
+        }
+      } catch {
+        // hygiene must never break login
+      }
       setSessionCookie(res, sid);
       return res.redirect(`${base}/onboarding/account?connected=1`);
     } catch (e) {
       log("OAuth callback: unexpected error", { message: e.message });
       return fail("X connection failed. Please try again.");
     }
-  });
+    }
+  );
 
   // ---------- me ----------
   app.get("/api/auth/me", async (req, res) => {
@@ -324,13 +366,21 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   });
 
   // ---------- disconnect (logout; history preserved) ----------
-  app.post("/api/auth/x/disconnect", async (req, res) => {
-    const s = await getSession(req);
-    if (s) await database.prepare("DELETE FROM sessions WHERE id = ?").run(s.sid);
-    clearSessionCookie(res);
-    log("X account disconnected (session ended; records preserved)");
-    return res.json({ ok: true });
-  });
+  app.post(
+    "/api/auth/x/disconnect",
+    rateLimit({
+      max: 30,
+      windowMs: 10 * 60 * 1000,
+      key: (req) => `disconnect:${req.ip || "?"}`,
+    }),
+    async (req, res) => {
+      const s = await getSession(req);
+      if (s) await database.prepare("DELETE FROM sessions WHERE id = ?").run(s.sid);
+      clearSessionCookie(res);
+      log("X account disconnected (session ended; records preserved)");
+      return res.json({ ok: true });
+    }
+  );
 
   // ---------- genesis status ----------
   app.get("/api/genesis/status", async (req, res) => {
@@ -356,7 +406,15 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   });
 
   // ---------- genesis start ----------
-  app.post("/api/genesis/start", requireAuth, async (req, res) => {
+  app.post(
+    "/api/genesis/start",
+    rateLimit({
+      max: 20,
+      windowMs: 10 * 60 * 1000,
+      key: (req) => `start:${req.ip || "?"}`,
+    }),
+    requireAuth,
+    async (req, res) => {
     const user = await database.prepare("SELECT * FROM users WHERE id = ?").get(req.session.user.id);
     const now = nowIso();
     if (!user.genesis_started_at) {
@@ -414,15 +472,13 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   }
 
   // ---------- genesis verify (atomic award) ----------
+  // Keyed by IP only (never cookie): rotating cookies must not reset the bucket.
   app.post(
     "/api/genesis/verify",
     rateLimit({
       max: 10,
       windowMs: 10 * 60 * 1000,
-      key: (req) => {
-        const c = req.headers.cookie || "";
-        return `verify:${req.ip || "?"}:${c.slice(0, 80)}`;
-      },
+      key: (req) => `verify:${req.ip || "?"}`,
     }),
     requireAuth,
     async (req, res) => {
@@ -505,11 +561,11 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
       if (!isPostFresh(tweet.createdAt, user.genesis_started_at)) {
         log("Genesis redemption rejected", { reason: "stale-post" });
         return res.status(403).json({
-          error: "That post is older than your Genesis start. Publish a new post about joining Bromote.",
+          error: "That post is older than your Genesis start. Publish a new post with your bromote.app link.",
           code: "STALE_POST",
         });
       }
-      const content = validatePostContent(tweet.text, config.bromoteUsername);
+      const content = validatePostContent(tweet.text, config.bromoteUsername, tweet.urls || tweet.entities?.urls);
       if (!content.ok) {
         log("Genesis redemption rejected", { reason: "content" });
         return res.status(403).json({
@@ -524,17 +580,26 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
   );
 
   // ---------- genesis skip (continue without posting, no credits) ----------
-  app.post("/api/genesis/skip", requireAuth, async (req, res) => {
-    const userId = req.session.user.id;
-    const existing = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
-    if (existing) {
-      return res.status(409).json({ error: "Genesis reward already redeemed on this account.", code: "ALREADY_REDEEMED" });
+  app.post(
+    "/api/genesis/skip",
+    rateLimit({
+      max: 20,
+      windowMs: 10 * 60 * 1000,
+      key: (req) => `skip:${req.ip || "?"}`,
+    }),
+    requireAuth,
+    async (req, res) => {
+      const userId = req.session.user.id;
+      const existing = await database.prepare("SELECT * FROM genesis_redemptions WHERE user_id = ?").get(userId);
+      if (existing) {
+        return res.status(409).json({ error: "Genesis reward already redeemed on this account.", code: "ALREADY_REDEEMED" });
+      }
+      const now = nowIso();
+      await database.prepare("UPDATE users SET genesis_status = 'skipped', updated_at = ? WHERE id = ?").run(now, userId);
+      log("Genesis skipped (no credits claimed)");
+      return res.json({ ok: true, skipped: true });
     }
-    const now = nowIso();
-    await database.prepare("UPDATE users SET genesis_status = 'skipped', updated_at = ? WHERE id = ?").run(now, userId);
-    log("Genesis skipped (no credits claimed)");
-    return res.json({ ok: true, skipped: true });
-  });
+  );
 
   // ---------- genesis verify-auto (find the post in recent timeline) ----------
   app.post(
@@ -542,10 +607,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     rateLimit({
       max: 10,
       windowMs: 10 * 60 * 1000,
-      key: (req) => {
-        const c = req.headers.cookie || "";
-        return `verify-auto:${req.ip || "?"}:${c.slice(0, 80)}`;
-      },
+      key: (req) => `verify-auto:${req.ip || "?"}`,
     }),
     requireAuth,
     async (req, res) => {
@@ -651,10 +713,7 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     rateLimit({
       max: 10,
       windowMs: 10 * 60 * 1000,
-      key: (req) => {
-        const c = req.headers.cookie || "";
-        return `score:${req.ip || "?"}:${c.slice(0, 80)}`;
-      },
+      key: (req) => `score:${req.ip || "?"}`,
     }),
     requireAuth,
     async (req, res) => {
@@ -744,19 +803,37 @@ export function createApp({ db = null, fetchImpl = fetch } = {}) {
     });
   });
 
-  app.post("/api/profile/contact", requireAuth, async (req, res) => {
-    const check = validateContact(req.body || {});
-    if (!check.ok) {
-      return res.status(400).json({ error: check.error, code: check.code });
+  app.post(
+    "/api/profile/contact",
+    rateLimit({
+      max: 10,
+      windowMs: 10 * 60 * 1000,
+      key: (req) => `contact:${req.ip || "?"}`,
+    }),
+    requireAuth,
+    async (req, res) => {
+      const check = validateContact(req.body || {});
+      if (!check.ok) {
+        return res.status(400).json({ error: check.error, code: check.code });
+      }
+      const now = nowIso();
+      await database
+        .prepare(
+          `UPDATE users SET first_name = ?, last_name = ?, email = ?, marketing_consent = 1, marketing_consented_at = ?, updated_at = ? WHERE id = ?`
+        )
+        .run(check.clean.first, check.clean.last, check.clean.mail, now, now, req.session.user.id);
+      log("Contact details saved (marketing opt-in)");
+      return res.json({ ok: true });
     }
-    const now = nowIso();
-    await database
-      .prepare(
-        `UPDATE users SET first_name = ?, last_name = ?, email = ?, marketing_consent = 1, marketing_consented_at = ?, updated_at = ? WHERE id = ?`
-      )
-      .run(check.clean.first, check.clean.last, check.clean.mail, now, now, req.session.user.id);
-    log("Contact details saved (marketing opt-in)");
-    return res.json({ ok: true });
+  );
+
+  // JSON body errors (e.g. 413 PayloadTooLarge): never leak HTML/stack.
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err && (err.status === 413 || err.type === "entity.too.large")) {
+      return res.status(413).json({ error: "Payload too large.", code: "PAYLOAD_TOO_LARGE" });
+    }
+    next(err);
   });
 
   return app;

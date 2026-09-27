@@ -85,7 +85,7 @@ export function SkippedPage() {
           +{(reward ?? 250).toLocaleString("en-US")} <span className="text-[15px]">Bromote credits</span>
         </p>
         <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ink)]/70">
-          Connected as @{data.user.xUsername}. Post about joining Bromote any time to unlock your Genesis reward.
+          Connected as @{data.user.xUsername}. Post with your bromote.app link any time to unlock your Genesis reward.
         </p>
 
         <div className="my-6 border-t border-[var(--accent)]/25" aria-hidden="true" />

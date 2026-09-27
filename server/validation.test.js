@@ -30,17 +30,30 @@ describe("parsePostUrl", () => {
 });
 
 describe("validatePostContent", () => {
-  it("accepts natural language mentioning Bromote", () => {
-    const r = validatePostContent("Excited to join Bromote early - founder distribution ftw", "Bromote");
+  it("accepts posts with a bromote.app link", () => {
+    const r = validatePostContent("Excited to join early - founder distribution ftw https://bromote.app/", "Bromote");
     assert.equal(r.ok, true);
   });
-  it("accepts @handle mention (case-insensitive)", () => {
-    assert.equal(validatePostContent("Just joined @bromote 🚀", "Bromote").ok, true);
+  it("accepts case-insensitive links without scheme", () => {
+    assert.equal(validatePostContent("Trying this out BROMOTE.APP for launch", "Bromote").ok, true);
   });
-  it("rejects posts with no Bromote signal", () => {
+  it("accepts t.co-shortened links via expanded entities", () => {
+    const r = validatePostContent(
+      "Trying this out https://t.co/abc123",
+      "Bromote",
+      [{ expanded_url: "https://bromote.app/", display_url: "bromote.app", url: "https://t.co/abc123" }]
+    );
+    assert.equal(r.ok, true);
+  });
+  it("rejects @tag-only posts with no link", () => {
+    const r = validatePostContent("Just joined @bromote 🚀", "Bromote");
+    assert.equal(r.ok, false);
+    assert.match(r.reasons.join(" "), /bromote\.app/);
+  });
+  it("rejects posts with no Bromote link", () => {
     const r = validatePostContent("Hello world, launching my startup today!", "Bromote");
     assert.equal(r.ok, false);
-    assert.match(r.reasons.join(" "), /Bromote/);
+    assert.match(r.reasons.join(" "), /bromote\.app/);
   });
 });
 
@@ -72,20 +85,27 @@ describe("findGenesisPost (auto-verify)", () => {
   const start = "2026-09-26T11:00:00.000Z";
   const fresh = "2026-09-26T12:00:00.000Z";
   const old = "2026-01-01T00:00:00.000Z";
-  it("picks the newest fresh post mentioning Bromote", () => {
+  it("picks the newest fresh post with a bromote.app link", () => {
     const { tweet } = findGenesisPost(
       [
         { id: "1", text: "hello world", createdAt: fresh },
-        { id: "2", text: "Joined Bromote today!", createdAt: fresh },
-        { id: "3", text: "Bromote is great", createdAt: old },
+        { id: "2", text: "Joined today! https://bromote.app/", createdAt: fresh },
+        { id: "3", text: "https://bromote.app/ is great", createdAt: old },
       ],
       { genesisStartedAtIso: start }
     );
     assert.equal(tweet.id, "2");
   });
-  it("ignores old Bromote posts", () => {
+  it("ignores old posts even with a link", () => {
     const { tweet } = findGenesisPost(
-      [{ id: "9", text: "Bromote forever", createdAt: old }],
+      [{ id: "9", text: "https://bromote.app/ forever", createdAt: old }],
+      { genesisStartedAtIso: start }
+    );
+    assert.equal(tweet, null);
+  });
+  it("rejects @tag-only posts without a link", () => {
+    const { tweet } = findGenesisPost(
+      [{ id: "7", text: "Just joined @Bromote 🚀", createdAt: fresh }],
       { genesisStartedAtIso: start }
     );
     assert.equal(tweet, null);

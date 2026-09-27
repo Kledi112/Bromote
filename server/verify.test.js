@@ -42,7 +42,7 @@ describe("api: full genesis verify happy path (mocked X)", () => {
       ok: true,
       status: 200,
       json: async () => ({
-        data: { id: "777001", author_id: "x-happy", text: "Just joined @Bromote - getting in early as a founder 🚀", created_at: postCreated },
+        data: { id: "777001", author_id: "x-happy", text: "Just joined Bromote - getting in early as a founder https://bromote.app/ 🚀", created_at: postCreated },
         includes: { users: [{ id: "x-happy", username: "happyfounder" }] },
       }),
     });
@@ -112,7 +112,7 @@ describe("api: verify-auto + skip (mocked X)", () => {
       status: 200,
       json: async () => ({
         data: [
-          { id: "888001", author_id: "x-auto", text: "Just joined @Bromote - early founder 🚀", created_at: postCreated, public_metrics: { impression_count: 5000 } },
+          { id: "888001", author_id: "x-auto", text: "Just joined Bromote - early founder https://bromote.app/ 🚀", created_at: postCreated, public_metrics: { impression_count: 5000 } },
           { id: "888000", author_id: "x-auto", text: "good morning", created_at: postCreated, public_metrics: { impression_count: 4000 } },
         ],
       }),
@@ -144,7 +144,7 @@ describe("api: verify-auto + skip (mocked X)", () => {
       status: 200,
       json: async () => ({
         data: [
-          { id: "888002", author_id: "x-auto", text: "Joined @Bromote today", created_at: postCreated, public_metrics: { impression_count: 120 } },
+          { id: "888002", author_id: "x-auto", text: "Joined today https://bromote.app/", created_at: postCreated, public_metrics: { impression_count: 120 } },
         ],
       }),
     });

@@ -97,7 +97,7 @@ export function GenesisPage() {
       <OnboardingShell
         step="Step 2 of 3 · Earn your Genesis credits"
         title="You're in the Genesis Pool."
-        lede="Make one post about joining Bromote to unlock your initial credits."
+        lede="Make one post with your bromote.app link to unlock your initial credits."
       >
         <Card>
           <p className="text-[14px] text-[var(--ink)]/70">
@@ -113,7 +113,7 @@ export function GenesisPage() {
     <OnboardingShell
       step="Step 2 of 3 · Earn your Genesis credits"
       title="You're in the Genesis Pool."
-      lede="Make one post about joining Bromote to unlock your initial credits."
+      lede="Make one post with your bromote.app link to unlock your initial credits."
     >
       <Card>
         <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[var(--ink)]/60">

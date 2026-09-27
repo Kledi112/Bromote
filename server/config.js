@@ -15,8 +15,9 @@ function str(name, fallback = "") {
 }
 
 /**
- * Built-in suggested Genesis posts. Every entry must mention Bromote
- * (validated by test) — users may still edit freely before publishing.
+ * Built-in suggested Genesis posts. Every entry must contain a bromote.app
+ * link (validated by test) — users may still edit freely before publishing
+ * as long as they keep the link. No @tag required.
  * {handle} is replaced with BROMOTE_X_USERNAME where present.
  */
 const DEFAULT_GENESIS_TEMPLATES = [
@@ -120,7 +121,7 @@ export const config = {
   genesisEndsAt: str("GENESIS_ENDS_AT", defaultEndsAt()),
   genesisTemplate: str(
     "GENESIS_POST_TEMPLATE",
-    "Just joined @{handle} - the founder-to-founder distribution layer on X. Building something? I'm getting in early. 🚀"
+    "Just joined Bromote - the founder-to-founder distribution layer on X. Building something? I'm getting in early. 🚀\nhttps://bromote.app/"
   ),
   // Suggested-post pool. Precedence: GENESIS_POST_TEMPLATES (plural, split on
   // "||") > GENESIS_POST_TEMPLATE (singular, explicit override) > built-ins.

@@ -13,7 +13,7 @@ const MOCK_GENESIS = {
   reward: 250,
   avgViews: 1234,
   postTemplate:
-    "I just joined @Bromote - founders boosting founders. Genesis pool is open, claiming my credits. #BuildInPublic",
+    "I just joined Bromote - founders boosting founders. Genesis pool is open, claiming my credits. https://bromote.app/",
   composeUrl: "https://x.com/intent/post?text=preview",
 };
 
@@ -124,7 +124,7 @@ export function PreviewGenesis() {
     <OnboardingShell
       step="Step 2 of 3 · Earn your Genesis credits"
       title="You're in the Genesis Pool."
-      lede="Make one post about joining Bromote to unlock your initial credits."
+      lede="Make one post with your bromote.app link to unlock your initial credits."
     >
       <PreviewBanner />
       <Card>
@@ -193,7 +193,7 @@ export function PreviewVerify() {
           Find my post automatically
         </button>
         <p className="mt-2 text-center text-[12px] text-[var(--ink)]/50">
-          Scans your latest posts for one about joining Bromote. New posts can take a minute to appear.
+          Scans your latest posts for one with your bromote.app link. New posts can take a minute to appear.
         </p>
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-[var(--accent)]/30" />
@@ -213,7 +213,7 @@ export function PreviewVerify() {
             className="mt-2 h-12 w-full rounded-xl border border-[var(--accent)]/40 bg-[var(--bg)]/70 px-4 text-[14.5px] text-[var(--ink)] placeholder:text-[var(--ink)]/35 focus:border-[var(--accent)] focus:outline-none"
           />
           <p className="mt-2 text-[12px] text-[var(--ink)]/50">
-            The post must be public, written by your connected account after you started Genesis, and mention Bromote.
+            The post must be public, written by your connected account after you started Genesis, and include a link to bromote.app.
           </p>
           <span className="btn-primary mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-[var(--on-accent)]">
             <BadgeCheck className="h-5 w-5" aria-hidden="true" />
@@ -286,7 +286,7 @@ export function PreviewSkipped() {
           +250 <span className="text-[15px]">Bromote credits</span>
         </p>
         <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ink)]/70">
-          Connected as @{MOCK_USER.xUsername}. Post about joining Bromote any time to unlock your Genesis reward.
+          Connected as @{MOCK_USER.xUsername}. Post with your bromote.app link any time to unlock your Genesis reward.
         </p>
 
         <div className="my-6 border-t border-[var(--accent)]/25" aria-hidden="true" />

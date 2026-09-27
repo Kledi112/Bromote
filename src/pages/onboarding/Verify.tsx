@@ -93,7 +93,7 @@ export function VerifyPage() {
           )}
         </button>
         <p className="mt-2 text-center text-[12px] text-[var(--ink)]/50">
-          Scans your latest posts for one about joining Bromote. New posts can take a minute to appear.
+          Scans your latest posts for one with your bromote.app link. New posts can take a minute to appear.
         </p>
 
         <div className="my-5 flex items-center gap-3" aria-hidden="true">
@@ -120,7 +120,7 @@ export function VerifyPage() {
             className="mt-2 h-12 w-full rounded-xl border border-[var(--accent)]/40 bg-[var(--bg)]/70 px-4 text-[14.5px] text-[var(--ink)] placeholder:text-[var(--ink)]/35 focus:border-[var(--accent)] focus:outline-none"
           />
           <p className="mt-2 text-[12px] text-[var(--ink)]/50">
-            The post must be public, written by your connected account after you started Genesis, and mention Bromote.
+            The post must be public, written by your connected account after you started Genesis, and include a link to bromote.app.
           </p>
           <ErrorNote message={error} />
           <button

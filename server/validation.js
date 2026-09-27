@@ -35,20 +35,39 @@ export function parsePostUrl(input) {
   return { tweetId: m[1] };
 }
 
-function normalize(text) {
-  return String(text || "").toLowerCase();
+/**
+ * Deterministic V1 content check: the post must link to the Bromote page.
+ * - Must contain a bromote.app link (any casing, with or without scheme).
+ * - A plain "@tag" / word mention alone is NOT enough.
+ * X shortens links to t.co in `text`, so callers must also pass the
+ * expanded URLs from `entities.urls` (see xapi.js) as `extraUrls`.
+ */
+export function hasBromoteLink(text, extraUrls = []) {
+  const candidates = [String(text || "")];
+  const push = (v) => {
+    if (typeof v === "string" && v) candidates.push(v);
+  };
+  const pushUrlEntry = (u) => {
+    if (!u) return;
+    if (typeof u === "string") push(u);
+    else if (typeof u === "object") {
+      push(u.expanded_url);
+      push(u.display_url);
+      push(u.unwound_url);
+      push(u.url);
+    }
+  };
+  if (Array.isArray(extraUrls)) extraUrls.forEach(pushUrlEntry);
+  else pushUrlEntry(extraUrls);
+  return candidates.some((s) => /bromote\.app\b/i.test(s));
 }
 
-/**
- * Deterministic V1 content check: the post must signal the Bromote campaign.
- * - Must contain "bromote" (covers @handle + plain word, any casing).
- * Rejects exact-duplicate farming? No - users may write in their own voice.
- */
-export function validatePostContent(text, bromoteUsername = "Bromote") {
-  const t = normalize(text);
+export function validatePostContent(text, bromoteUsername = "Bromote", extraUrls = []) {
+  void bromoteUsername;
+  const t = String(text || "");
   const reasons = [];
-  if (!t.includes("bromote")) {
-    reasons.push(`Post must mention Bromote${bromoteUsername ? ` (@${bromoteUsername})` : ""}.`);
+  if (!hasBromoteLink(t, extraUrls)) {
+    reasons.push("Post must include a link to bromote.app (e.g. https://bromote.app/).");
   }
   if (t.trim().length < 10) {
     reasons.push("Post text looks empty - publish the post first, then verify.");
@@ -94,15 +113,22 @@ export function rewardForAvgViews(avg, tiers) {
 
 /**
  * Pick the newest tweet satisfying the Genesis rules (for auto-verify).
- * Same deterministic checks as the manual flow: fresh + mentions Bromote.
+ * Same deterministic checks as the manual flow: fresh + links bromote.app.
  * Returns { tweet } or { tweet: null }.
  */
+function tweetUrls(t) {
+  if (!t) return [];
+  if (Array.isArray(t.urls)) return t.urls;
+  if (t.entities && Array.isArray(t.entities.urls)) return t.entities.urls;
+  return [];
+}
+
 export function findGenesisPost(tweets, { genesisStartedAtIso, bromoteUsername = "Bromote" } = {}) {
   const list = [...(tweets || [])]
     .filter((t) => t && t.id)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   for (const t of list) {
-    if (!validatePostContent(t.text, bromoteUsername).ok) continue;
+    if (!validatePostContent(t.text, bromoteUsername, tweetUrls(t)).ok) continue;
     if (!isPostFresh(t.createdAt, genesisStartedAtIso)) continue;
     return { tweet: t };
   }
@@ -123,6 +149,14 @@ export function validateContact({ firstName, lastName, email, consent }) {
   }
   if (!last || last.length > 80) {
     return { ok: false, error: "Please enter your last name.", code: "BAD_LAST_NAME" };
+  }
+  // Stored values are rendered/mailed later: block markup to prevent stored XSS
+  // (React escapes today, but exports/emails might not).
+  if (/[<>]/.test(first)) {
+    return { ok: false, error: "First name cannot contain < or >.", code: "BAD_FIRST_NAME" };
+  }
+  if (/[<>]/.test(last)) {
+    return { ok: false, error: "Last name cannot contain < or >.", code: "BAD_LAST_NAME" };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail) || mail.length > 254) {
     return { ok: false, error: "Please enter a valid email address.", code: "BAD_EMAIL" };
