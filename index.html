@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: light)" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bromote - The Founder-to-Founder Distribution Layer</title>
     <meta
@@ -16,12 +17,19 @@
       content="Bromote is the founder-to-founder distribution layer on X. Share products you genuinely like on your X, earn credits, and use them whenever your own project needs distribution, for a new launch, an existing product, an update, or an important announcement."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bromote.app/" />
+    <meta property="og:image" content="https://bromote.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bromote - Founder-to-founder distribution." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Bromote - The Founder-to-Founder Distribution Layer" />
     <meta
       name="twitter:description"
       content="Bromote is the founder-to-founder distribution layer on X. Share products you genuinely like on your X, earn credits, and use them whenever your own project needs distribution, for a new launch, an existing product, an update, or an important announcement."
     />
+    <meta name="twitter:image" content="https://bromote.app/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Bromote - Founder-to-founder distribution." />
     <meta name="theme-color" content="#010736" />
     <script>
       try {
@@ -31,6 +39,8 @@
         document.documentElement.style.colorScheme = t;
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute("content", t === "light" ? "#ffffff" : "#010736");
+        var f = document.querySelector('link[rel="icon"]');
+        if (f) f.setAttribute("href", t === "light" ? "/favicon-light.svg" : "/favicon-dark.svg");
       } catch (e) {
         document.documentElement.dataset.theme = "dark";
       }

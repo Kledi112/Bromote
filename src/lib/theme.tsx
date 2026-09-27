@@ -29,6 +29,10 @@ function applyTheme(theme: Theme) {
   if (meta) {
     meta.setAttribute("content", theme === "light" ? "#ffffff" : "#010736");
   }
+  const favicon = document.querySelector('link[rel="icon"]');
+  if (favicon) {
+    favicon.setAttribute("href", theme === "light" ? "/favicon-light.svg" : "/favicon-dark.svg");
+  }
 }
 
 type ThemeState = {
