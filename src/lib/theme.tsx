@@ -27,7 +27,7 @@ function applyTheme(theme: Theme) {
   }
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", theme === "light" ? "#ffffff" : "#010736");
+    meta.setAttribute("content", theme === "light" ? "#eef0f5" : "#121e45");
   }
   const favicon = document.querySelector('link[rel="icon"]');
   if (favicon) {

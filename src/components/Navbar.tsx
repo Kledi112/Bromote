@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X as CloseIcon } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import { BromoteMark } from "./Logo";
-import { ThemeToggle } from "./ThemeToggle";
+import { BromoteMark, XLogo } from "./Logo";
 import { X_URL } from "../config/social";
 
 const LINKS = [
@@ -14,6 +13,14 @@ const LINKS = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -29,15 +36,28 @@ export function Navbar() {
     };
   }, [open ]);
 
+  // Transparent over the hero at the top; white bar with navy ink once scrolled.
+  // Full literal class names so Tailwind can generate them.
+  const inkText = scrolled ? "text-[#22396F]" : "text-[var(--ink)]";
+  const inkMuted = scrolled ? "text-[#22396F]/70" : "text-[var(--ink)]/70";
+  const inkFaint = scrolled ? "text-[#22396F]/80" : "text-[var(--ink)]/80";
+  const markColor = scrolled ? "#22396F" : "var(--ink)";
+
   return (
-    <header className="relative z-20 w-full">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 w-full transition-colors duration-300 ${
+        scrolled
+          ? "border-b border-[#22396F]/10 bg-white/90 shadow-[0_8px_30px_rgba(34,57,111,0.12)] backdrop-blur-md"
+          : "border-b border-transparent bg-transparent"
+      }`}
+    >
       <nav
         aria-label="Primary"
-        className="mx-auto flex w-full max-w-[1240px] items-center px-6 pt-4 sm:px-10 sm:pt-5"
+        className="mx-auto flex h-[72px] w-full max-w-[1240px] items-center px-6 sm:h-20 sm:px-10"
       >
         <div className="flex flex-1 justify-start">
           <NavLink to="/" aria-label="Bromote home" className="flex items-center">
-            <BromoteMark className="h-7 w-7" color="var(--ink)" />
+            <BromoteMark className="h-7 w-7" color={markColor} />
           </NavLink>
         </div>
         <div className="hidden flex-none items-center justify-center gap-6 lg:flex">
@@ -46,8 +66,12 @@ export function Navbar() {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `shrink-0 whitespace-nowrap text-[13.5px] font-medium transition-colors duration-200 hover:text-[var(--ink)] ${
-                  isActive ? "text-[var(--ink)]" : "text-[var(--ink)]/70"
+                `shrink-0 whitespace-nowrap text-[13.5px] font-medium transition-colors duration-200 ${
+                  scrolled ? "hover:text-[#22396F]" : "hover:text-[var(--ink)]"
+                } ${
+                  isActive
+                    ? `${inkText} underline decoration-[var(--action)] decoration-2 underline-offset-8`
+                    : inkMuted
                 }`
               }
             >
@@ -58,25 +82,24 @@ export function Navbar() {
             href={X_URL}
             target="_blank"
             rel="noreferrer"
-            className="shrink-0 whitespace-nowrap text-[13.5px] font-medium text-[var(--ink)]/70 transition-colors duration-200 hover:text-[var(--ink)]"
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-medium transition-colors duration-200 ${scrolled ? "hover:text-[#22396F]" : "hover:text-[var(--ink)]"} ${inkMuted}`}
           >
-            Follow us on X
+            Follow us on <XLogo className="h-[15px] w-[15px]" />
           </a>
         </div>
         <div className="flex flex-none items-center justify-end gap-2 sm:flex-1 sm:gap-3">
-          <p className="hidden whitespace-nowrap text-right font-serif text-[13px] italic text-[var(--ink)]/80 lg:block">
+          <p className={`hidden whitespace-nowrap text-right font-serif text-[13px] italic lg:block ${inkFaint}`}>
             Built by founders, for founders.
           </p>
-          <ThemeToggle />
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink)] lg:hidden"
+            className={`flex h-10 w-10 items-center justify-center rounded-lg lg:hidden ${inkText}`}
             aria-expanded={open}
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? (
-              <X className="h-5 w-5" aria-hidden="true" />
+              <CloseIcon className="h-5 w-5" aria-hidden="true" />
             ) : (
               <Menu className="h-5 w-5" aria-hidden="true" />
             )}
@@ -84,7 +107,7 @@ export function Navbar() {
         </div>
       </nav>
 
-      <p className="mt-3 hidden px-6 text-center font-serif text-[12px] italic text-[var(--ink)]/80">
+      <p className={`mt-3 hidden px-6 text-center font-serif text-[12px] italic ${inkFaint}`}>
         Built by founders, for founders.
       </p>
 
@@ -94,18 +117,15 @@ export function Navbar() {
             <NavLink to="/" aria-label="Bromote home" onClick={() => setOpen(false)}>
               <BromoteMark className="h-7 w-7" color="var(--ink)" />
             </NavLink>
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <button
-                type="button"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink)]"
-                aria-label="Close menu"
-                onClick={() => setOpen(false)}
-                autoFocus
-              >
-                <X className="h-6 w-6" aria-hidden="true" />
-              </button>
-            </div>
+            <button
+              type="button"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink)]"
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+              autoFocus
+            >
+              <CloseIcon className="h-6 w-6" aria-hidden="true" />
+            </button>
           </div>
 
           <nav aria-label="Mobile" className="flex flex-1 flex-col justify-center px-8">
@@ -126,9 +146,9 @@ export function Navbar() {
               href={X_URL}
               target="_blank"
               rel="noreferrer"
-              className="border-b border-[var(--accent)]/25 py-5 text-[32px] font-bold tracking-[-0.02em] text-[var(--ink)]"
+              className="inline-flex items-center gap-3 border-b border-[var(--accent)]/25 py-5 text-[32px] font-bold tracking-[-0.02em] text-[var(--ink)]"
             >
-              Follow us on X
+              Follow us on <XLogo className="h-7 w-7" />
             </a>
           </nav>
 

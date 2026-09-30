@@ -65,8 +65,8 @@ export function AccountPage() {
             <p className="truncate text-[20px] font-bold leading-tight text-[var(--ink)]">{u.displayName}</p>
             <p className="mt-0.5 truncate text-[15px] text-[var(--ink)]/60">@{u.xUsername}</p>
             <p className="mt-2 flex items-center gap-2 text-[13.5px] text-[var(--ink)]/70">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#22c55e]">
-                <Check className="h-4 w-4 text-white" strokeWidth={3} aria-hidden="true" />
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--action)]">
+                <Check className="h-4 w-4 text-[var(--accent)]" strokeWidth={3} aria-hidden="true" />
               </span>
               X account connected successfully.
             </p>

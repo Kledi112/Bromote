@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { PageShell } from "../components/PageShell";
+import { XLogo } from "../components/Logo";
 import { X_DISPLAY, X_URL } from "../config/social";
 
 const LOOP = [
@@ -67,7 +68,8 @@ export function AboutPage() {
           <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--ink)]/50">
             Follow along
           </p>
-          <p className="mt-2 text-[15.5px] font-semibold text-[var(--ink)]">
+          <p className="mt-2 inline-flex flex-wrap items-center justify-center gap-1.5 text-[15.5px] font-semibold text-[var(--ink)]">
+            <XLogo className="h-4 w-4" />
             Follow us on X —{" "}
             <a
               href={X_URL}

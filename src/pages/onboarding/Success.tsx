@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, PartyPopper } from "lucide-react";
 import { Card, OnboardingShell } from "../../components/OnboardingShell";
+import { XLogo } from "../../components/Logo";
 import { useAuth } from "../../lib/auth";
 import { api } from "../../lib/api";
 import { X_DISPLAY, X_URL } from "../../config/social";
@@ -77,16 +78,19 @@ export function SuccessPage() {
         <div className="mt-5 rounded-xl border border-[var(--accent)]/25 p-4 text-center">
           <p className="text-[14.5px] font-semibold text-[var(--ink)]">Your credits are ready.</p>
           <p className="mt-1 text-[13.5px] text-[var(--ink)]/70">Bromote is opening soon.</p>
-          <p className="mt-2 text-[13.5px] text-[var(--ink)]/70">
-            Follow us on X for launch updates —{" "}
-            <a
-              href={X_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-[var(--ink)] underline underline-offset-4 hover:opacity-80"
-            >
-              {X_DISPLAY}
-            </a>
+          <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[13.5px] text-[var(--ink)]/70">
+            <XLogo className="h-[15px] w-[15px] text-[var(--ink)]" />
+            <span>
+              Follow us on X for launch updates —{" "}
+              <a
+                href={X_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[var(--ink)] underline underline-offset-4 hover:opacity-80"
+              >
+                {X_DISPLAY}
+              </a>
+            </span>
           </p>
         </div>
 

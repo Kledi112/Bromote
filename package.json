@@ -18,6 +18,9 @@
     "db:export-sqlite": "node scripts/export-sqlite.js"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
     "better-sqlite3": "^13.0.3",
     "dotenv": "^18.0.4",
     "express": "^5.2.1",

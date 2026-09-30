@@ -18,6 +18,7 @@ export function OnboardingShell({
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-[var(--bg)]">
       <Navbar />
+      <div aria-hidden="true" className="h-[72px] shrink-0 sm:h-20" />
       <main className="relative z-10 mx-auto flex w-full max-w-[680px] flex-1 flex-col items-center px-6 pb-16 pt-10 sm:px-10 sm:pt-14">
         <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[var(--ink)]/60">
           {step}
@@ -46,7 +47,7 @@ export function OnboardingShell({
 export function Card({ children }: { children: ReactNode }) {
   return (
     <section
-      className="surface-card w-full rounded-2xl border border-[var(--accent)]/30 bg-[var(--surface)] p-5 sm:p-6"
+      className="surface-card w-full rounded-2xl border border-[var(--muted)]/35 bg-[var(--surface)] p-5 sm:p-6"
     >
       {children}
     </section>

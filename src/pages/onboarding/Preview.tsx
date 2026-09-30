@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeftRight, ArrowRight, BadgeCheck, Check, Copy, Info, PartyPopper, Radar } from "lucide-react";
 import { Card, OnboardingShell } from "../../components/OnboardingShell";
+import { XLogo } from "../../components/Logo";
 import { X_DISPLAY, X_URL } from "../../config/social";
 
 const MOCK_USER = {
@@ -79,8 +80,8 @@ export function PreviewAccount() {
             <p className="truncate text-[20px] font-bold leading-tight text-[var(--ink)]">{MOCK_USER.displayName}</p>
             <p className="mt-0.5 truncate text-[15px] text-[var(--ink)]/60">@{MOCK_USER.xUsername}</p>
             <p className="mt-2 flex items-center gap-2 text-[13.5px] text-[var(--ink)]/70">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#22c55e]">
-                <Check className="h-4 w-4 text-white" strokeWidth={3} aria-hidden="true" />
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--action)]">
+                <Check className="h-4 w-4 text-[var(--accent)]" strokeWidth={3} aria-hidden="true" />
               </span>
               X account connected successfully.
             </p>
@@ -144,12 +145,13 @@ export function PreviewGenesis() {
         <div className="mt-4 flex flex-col items-center gap-2.5 sm:flex-row sm:items-stretch">
           <button
             type="button"
-            className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl border border-blue-500/70 px-6 text-[14.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-blue-500/10 sm:w-auto sm:flex-1"
+            className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--action)]/60 px-6 text-[14.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--action)]/10 sm:w-auto sm:flex-1"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
             Copy post
           </button>
           <span className="btn-primary flex h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 text-[15px] font-semibold text-[var(--on-accent)] sm:w-auto sm:flex-1">
+            <XLogo className="h-[18px] w-[18px]" />
             Post on X to claim credits!
             <ArrowRight className="h-5 w-5 text-[var(--on-accent)]/70" aria-hidden="true" />
           </span>
@@ -248,16 +250,19 @@ export function PreviewSuccess() {
         <div className="mt-5 rounded-xl border border-[var(--accent)]/25 p-4 text-center">
           <p className="text-[14.5px] font-semibold text-[var(--ink)]">Your credits are ready.</p>
           <p className="mt-1 text-[13.5px] text-[var(--ink)]/70">Bromote is opening soon.</p>
-          <p className="mt-2 text-[13.5px] text-[var(--ink)]/70">
-            Follow us on X for launch updates —{" "}
-            <a
-              href={X_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-[var(--ink)] underline underline-offset-4 hover:opacity-80"
-            >
-              {X_DISPLAY}
-            </a>
+          <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-[13.5px] text-[var(--ink)]/70">
+            <XLogo className="h-[15px] w-[15px] text-[var(--ink)]" />
+            <span>
+              Follow us on X for launch updates —{" "}
+              <a
+                href={X_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[var(--ink)] underline underline-offset-4 hover:opacity-80"
+              >
+                {X_DISPLAY}
+              </a>
+            </span>
           </p>
         </div>
         <Link

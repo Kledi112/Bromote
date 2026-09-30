@@ -155,7 +155,7 @@ export function GenesisPage() {
           <button
             type="button"
             onClick={copy}
-            className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl border border-blue-500/70 px-6 text-[14.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-blue-500/10 sm:w-auto sm:flex-1"
+            className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--action)]/60 px-6 text-[14.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--action)]/10 sm:w-auto sm:flex-1"
           >
             {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
             {copied ? "Copied" : "Copy post"}

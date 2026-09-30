@@ -50,7 +50,7 @@ function OAuthErrorBanner() {
   }, [error, params, setParams]);
   if (!error) return null;
   return (
-    <div className="fixed left-1/2 top-4 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 rounded-xl border border-red-400/30 bg-[#2a0f1e]/95 px-4 py-3 text-center text-[13.5px] text-[#FCF1D0] shadow-xl">
+    <div className="fixed left-1/2 top-4 z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 rounded-xl border border-red-400/30 bg-[#2a0f1e]/95 px-4 py-3 text-center text-[13.5px] text-[#F2F4F8] shadow-xl">
       {error}
     </div>
   );

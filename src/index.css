@@ -2,29 +2,36 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-void: #010736;
+  --color-void: #121e45;
   --color-accent: #22396f;
   --color-accent-bright: #22396f;
+  --color-action: #00c6c1;
+  --color-mist: #a8aabc;
 }
 
 /* ---------- theme tokens ---------- */
-/* Dark is the default (existing design). Light is the inverted white mode. */
+/* Dark is the default (existing design). Light is the inverted white mode.
+   Bromote identity: #22396F = depth, #00C6C1 = action, #A8AABC = balance. */
 :root,
 [data-theme="dark"] {
-  --bg: #010736;
-  --surface: #0d1c42;
+  --bg: #121e45;
+  --surface: #22396f;
   --accent: #22396f;
-  --ink: #fcf1d0;
-  --on-accent: #fcf1d0;
+  --action: #00c6c1;
+  --muted: #a8aabc;
+  --ink: #f2f4f8;
+  --on-accent: #22396f;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg: #ffffff;
-  --surface: #f7f4e8;
+  --bg: #eef0f5;
+  --surface: #ffffff;
   --accent: #22396f;
-  --ink: #0a143c;
-  --on-accent: #ffffff;
+  --action: #00c6c1;
+  --muted: #a8aabc;
+  --ink: #22396f;
+  --on-accent: #22396f;
   color-scheme: light;
 }
 
@@ -36,18 +43,18 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 ::selection {
-  background: rgba(34, 57, 111, 0.85);
-  color: #FCF1D0;
+  background: rgba(0, 198, 193, 0.85);
+  color: #22396f;
 }
 
 [data-theme="light"] ::selection {
-  background: rgba(34, 57, 111, 0.18);
-  color: #0a143c;
+  background: rgba(0, 198, 193, 0.35);
+  color: #22396f;
 }
 
 /* ---------- headline ---------- */
@@ -75,34 +82,401 @@ body {
   box-shadow: 0 12px 32px rgba(10, 20, 60, 0.12);
 }
 
-/* ---------- primary CTA (flat solid royal blue) ---------- */
+/* ---------- primary CTA (teal action on navy identity) ---------- */
 .btn-primary {
-  background: var(--accent);
+  background: var(--action);
   color: var(--on-accent);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  transition: transform 0.2s ease, background-color 0.25s ease, color 0.25s ease;
+  transition: transform 0.2s ease, background-color 0.25s ease, color 0.25s ease, filter 0.2s ease;
 }
 
 [data-theme="light"] .btn-primary {
-  box-shadow: 0 1px 2px rgba(10, 20, 60, 0.25);
+  box-shadow: 0 1px 2px rgba(34, 57, 111, 0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(0);
+  filter: brightness(0.96);
 }
 
 .btn-primary:disabled {
   cursor: default;
+  background: color-mix(in srgb, var(--action) 45%, var(--muted));
+  color: color-mix(in srgb, var(--on-accent) 70%, transparent);
 }
 
 /* focus visible */
 :focus-visible {
-  outline: 2px solid rgba(113, 134, 154, 0.9);
+  outline: 2px solid var(--action);
   outline-offset: 2px;
+}
+
+/* ---------- Genesis Pool: teal value readable on both themes ----------
+   Teal on navy (dark) passes contrast; teal on white (light) does not,
+   so light theme falls back to navy per the accessibility rule. */
+[data-theme="light"] .pool-remaining {
+  color: var(--accent);
+}
+
+/* ================================================================
+   HERO — cinematic "digital sky / planet" scene (hero section only)
+   Fixed Bromote environment: #22396F sky, #00C6C1 planet + action,
+   #A8AABC supporting text, #FFFFFF title. Structure/copy unchanged.
+   ================================================================ */
+
+/* Local remap so navbar + hero children (permissions note, legal links,
+   mobile menu) stay readable on the navy sky in either theme. */
+.hero-scope {
+  --bg: #121e45;
+  --surface: #22396f;
+  --ink: #f2f4f8;
+  --on-accent: #22396f;
+}
+
+/* Sky: perceived as #22396F with almost-imperceptible spatial depth. */
+.hero-sky {
+  background-color: #22396f;
+  background-image:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 55%),
+    radial-gradient(140% 120% at 50% 45%, transparent 62%, rgba(6, 10, 28, 0.26) 100%),
+    linear-gradient(to bottom, #22396f 0%, #2a4480 46%, #1b2e5c 100%);
+}
+
+/* ---------- stars ---------- */
+.hero-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: heroFade 1.4s ease 0.2s forwards;
+}
+
+.hero-stars span {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: var(--o0);
+}
+
+.star-tw-a {
+  animation: starTwA var(--dur) ease-in-out var(--del) infinite;
+}
+
+.star-tw-b {
+  animation: starTwB var(--dur) ease-in-out var(--del) infinite;
+}
+
+.star-static {
+  opacity: var(--o0);
+}
+
+@keyframes heroFade {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes starTwA {
+  0%,
+  100% {
+    opacity: var(--o0);
+  }
+  50% {
+    opacity: var(--o1);
+  }
+}
+
+@keyframes starTwB {
+  0%,
+  100% {
+    opacity: var(--o1);
+  }
+  50% {
+    opacity: var(--o0);
+  }
+}
+
+/* ---------- planet ---------- */
+.hero-planet {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-planet-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation:
+    planetIn 1.8s cubic-bezier(0.22, 0.61, 0.36, 1) 0.4s forwards,
+    planetDrift 19s ease-in-out 2.4s infinite alternate;
+}
+
+@keyframes planetIn {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes planetDrift {
+  from {
+    translate: 0 -2px;
+  }
+  to {
+    translate: 0 2px;
+  }
+}
+
+/* Layered atmospheric bloom around the planetary edge.
+   Brightest at the core, fading outward with no hard boundary. */
+.bloom-inner,
+.bloom-mid,
+.bloom-wide,
+.bloom-var {
+  transition: opacity 0.6s ease;
+}
+
+.hero-planet.is-active .bloom-inner {
+  opacity: 0.5;
+}
+
+.hero-planet.is-active .bloom-mid {
+  opacity: 0.24;
+}
+
+.hero-planet.is-active .bloom-wide {
+  opacity: 0.12;
+}
+
+/* ---------- hero entrance ---------- */
+.hero-reveal {
+  opacity: 0;
+  animation: heroRise 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: var(--d, 0.6s);
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- hero CTA: translucent cyan glass tied to the planet ---------- */
+.hero-cta-zone .btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: rgba(0, 198, 193, 0.5);
+  border: 1px solid rgba(0, 198, 193, 0.8);
+  color: #ffffff;
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hero-cta-zone .btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow:
+    0 10px 32px rgba(0, 198, 193, 0.35),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hero-cta-zone .btn-primary svg {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.hero-cta-zone .btn-primary:disabled {
+  background: rgba(0, 198, 193, 0.32);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.hero-cta-zone .btn-primary:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Barely-there light sweep, like light reflecting from the planet. */
+.hero-cta-zone .btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+  opacity: 0;
+  animation: ctaSweep 7s ease-in-out 2.5s infinite;
+  pointer-events: none;
+}
+
+@keyframes ctaSweep {
+  0% {
+    transform: translateX(-160%) skewX(-18deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.5;
+  }
+  24%,
+  100% {
+    transform: translateX(320%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- scroll cue + handoff into the Genesis section ---------- */
+.hero-scrollcue {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: 1px;
+  height: 44px;
+  transform: translateX(-50%);
+  background: rgba(168, 170, 188, 0.28);
+  opacity: 0;
+  animation: heroFade 1s ease 1.5s forwards;
+  pointer-events: none;
+}
+
+.hero-scrollcue-dot {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  transform: translateX(-50%);
+  background: #a8aabc;
+  animation: cueFall 2.6s ease-in-out 1.8s infinite;
+}
+
+@keyframes cueFall {
+  0% {
+    top: 2px;
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 36px;
+    opacity: 0;
+  }
+}
+
+.hero-bottomfade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 140px;
+  background: linear-gradient(to bottom, transparent, #22396f);
+  pointer-events: none;
+}
+
+/* ================================================================
+   HERO → PRODUCT TRANSITION (hero itself is untouched)
+   A veil straddling the hero's lower area dissolves the digital sky:
+   deep navy → atmospheric blue → faint cyan breath → pale blue → white.
+   The white product zone below hosts the existing sections unchanged.
+   ================================================================ */
+.genesis-veil {
+  position: relative;
+  margin-top: -20svh;
+  height: 58svh;
+  min-height: 380px;
+  background:
+    /* breath of the planetary bloom, diffused into the atmosphere */
+    radial-gradient(62% 34% at 50% 16%, rgba(0, 198, 193, 0.1), rgba(0, 198, 193, 0) 70%),
+    /* restrained cyan wash peaking mid-transition — never a stripe */
+    linear-gradient(
+      to bottom,
+      rgba(0, 198, 193, 0) 22%,
+      rgba(0, 198, 193, 0.09) 48%,
+      rgba(0, 198, 193, 0) 72%
+    ),
+    /* the atmospheric progression: space → atmosphere → light → surface */
+    linear-gradient(
+      to bottom,
+      rgba(34, 57, 111, 0) 0%,
+      rgba(34, 57, 111, 0) 16%,
+      #22396f 30%,
+      #2e4a8c 42%,
+      #5d7ab0 55%,
+      #a9bcd9 68%,
+      #dfe6f2 80%,
+      #f4f7fb 90%,
+      #ffffff 100%
+    );
+}
+
+/* Last few stars dissolving into the atmosphere (static by design). */
+.veil-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.veil-stars span {
+  position: absolute;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+/* Clean white arrival: the product interface emerges here. */
+.genesis-white {
+  position: relative;
+  background: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .genesis-veil {
+    margin-top: -14svh;
+    height: 46svh;
+    min-height: 300px;
+  }
+}
+
+/* ---------- reduced motion: calm, static sky ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-stars,
+  .hero-reveal,
+  .hero-planet-svg,
+  .hero-scrollcue {
+    animation: none;
+    opacity: 1;
+  }
+  .star-tw-a,
+  .star-tw-b {
+    animation: none;
+    opacity: var(--o0);
+  }
+  .hero-scrollcue-dot {
+    animation: none;
+    opacity: 0.6;
+  }
+  .hero-cta-zone .btn-primary::after {
+    display: none;
+  }
 }
 
 /* ---------- legal reading pages ---------- */
@@ -171,4 +545,244 @@ body {
   text-align: center;
   font-size: 13px;
   color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+/* ================================================================
+   GENESIS CARD ANIMATIONS (timer + progress bar + count-up)
+   Motion only: transform and opacity. No color, font, size, spacing,
+   layout, or copy changes. Every glow/highlight reuses the element's
+   own existing color (var(--action) / currentColor) at reduced opacity.
+   ================================================================ */
+
+/* ---------- card entrance: rise 32px + fade, 700ms ---------- */
+.gen-card {
+  --gen-rise: 32px;
+  opacity: 0;
+}
+
+.gen-card-in {
+  animation: genCardIn 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes genCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--gen-rise));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- count-up number: reserved width, no layout shift ---------- */
+.gen-count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+.gen-count-sizer {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.gen-count-live {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- countdown tiles: fade + 12px rise, staggered ---------- */
+.gen-tile {
+  opacity: 0;
+}
+
+.gen-tile-in {
+  animation: genTileIn 500ms ease-out forwards;
+  animation-delay: calc(250ms + var(--gen-i, 0) * 80ms);
+}
+
+@keyframes genTileIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gen-tile-digits {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ---------- per-digit slide: old up 40% out, new from 40% below, 220ms ---------- */
+.gen-digit {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+}
+
+.gen-digit-static {
+  display: inline-block;
+}
+
+.gen-digit-new {
+  display: inline-block;
+  will-change: transform, opacity;
+  animation: genDigitIn 220ms ease-out;
+}
+
+.gen-digit-old {
+  position: absolute;
+  inset: 0;
+  display: inline-block;
+  will-change: transform, opacity;
+  animation: genDigitOut 220ms ease-out forwards;
+}
+
+@keyframes genDigitIn {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes genDigitOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+
+/* ---------- credits bar: GPU-friendly scaleX fill ---------- */
+.gen-bar-labelrow {
+  opacity: 0;
+}
+
+.gen-bar-labelrow-in {
+  animation: genFadeIn 400ms ease-out 550ms forwards;
+}
+
+@keyframes genFadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+.gen-bar-fill {
+  position: relative;
+  transform-origin: left center;
+  color: var(--action);
+}
+
+/* Leading glow edge: same color as the fill, blur ~8px, opacity 0.8. */
+.gen-bar-edge {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  right: -2px;
+  width: 8px;
+  border-radius: 9999px;
+  background: var(--action);
+  filter: blur(8px);
+  opacity: 0.8;
+  pointer-events: none;
+  animation: genEdgePulse 2.4s ease-in-out 1.8s infinite;
+}
+
+@keyframes genEdgePulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Shimmer: the fill's own color (currentColor) at reduced opacity,
+   sweeping left-to-right once every 4s, 900ms long. */
+.gen-bar-shimmer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in srgb, currentColor 35%, transparent),
+    transparent
+  );
+  transform: translateX(-160%);
+  opacity: 0;
+  pointer-events: none;
+  animation: genShimmer 4s ease-in-out 1.8s infinite;
+}
+
+@keyframes genShimmer {
+  0% {
+    transform: translateX(-160%);
+    opacity: 0;
+  }
+  3% {
+    opacity: 0.6;
+  }
+  22.5% {
+    transform: translateX(320%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(320%);
+    opacity: 0;
+  }
+}
+
+/* Hidden-tab pause: freeze CSS accents; digits swap instantly via JS. */
+.gen-paused .gen-bar-shimmer,
+.gen-paused .gen-bar-edge {
+  animation-play-state: paused;
+}
+
+/* ---------- mobile (< 768px): same sequence, tighter stagger/rise ---------- */
+@media (max-width: 767px) {
+  .gen-card {
+    --gen-rise: 24px;
+  }
+  .gen-tile-in {
+    animation-delay: calc(250ms + var(--gen-i, 0) * 60ms);
+  }
+}
+
+/* ---------- reduced motion: static, correct card ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .gen-card,
+  .gen-tile,
+  .gen-bar-labelrow {
+    animation: none;
+    opacity: 1;
+  }
+  .gen-digit-new,
+  .gen-digit-old {
+    animation: none;
+  }
+  .gen-bar-shimmer {
+    display: none;
+  }
+  .gen-bar-edge {
+    animation: none;
+    opacity: 0.8;
+  }
 }

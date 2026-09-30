@@ -25,10 +25,9 @@ export function BromoteLogo({ compact = false }: { compact?: boolean }) {
   );
 }
 
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faXTwitter } from "@fortawesome/free-brands-svg-icons";
+
 export function XLogo({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.6l5.24 6.93 6.06-6.93Z" />
-    </svg>
-  );
+  return <FontAwesomeIcon icon={faXTwitter} className={className} aria-hidden="true" />;
 }
