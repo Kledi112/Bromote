@@ -2,6 +2,8 @@ import { Hero } from "../components/Hero";
 import { Navbar } from "../components/Navbar";
 import { GenesisPoolPanel } from "../components/GenesisPoolPanel";
 import { HowBromoteWorks } from "../components/HowBromoteWorks";
+import { ProductDemo } from "../components/ProductDemo";
+import { Footer } from "../components/Footer";
 import MapDemo from "../components/ui/map-demo";
 
 /**
@@ -74,6 +76,8 @@ export function HomePage() {
           <MapDemo />
         </div>
       </section>
+      <ProductDemo />
+      <Footer />
     </div>
   );
 }
