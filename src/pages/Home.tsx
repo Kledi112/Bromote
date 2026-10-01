@@ -1,6 +1,8 @@
 import { Hero } from "../components/Hero";
 import { Navbar } from "../components/Navbar";
 import { GenesisPoolPanel } from "../components/GenesisPoolPanel";
+import { HowBromoteWorks } from "../components/HowBromoteWorks";
+import MapDemo from "../components/ui/map-demo";
 
 /**
  * Final stragglers of the hero star field, dissolving into the atmosphere.
@@ -68,6 +70,8 @@ export function HomePage() {
               </div>
             </div>
           </div>
+          <HowBromoteWorks />
+          <MapDemo />
         </div>
       </section>
     </div>
