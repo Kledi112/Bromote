@@ -27,6 +27,7 @@ import { ContactPage } from "./pages/onboarding/Contact";
 import { SuccessPage } from "./pages/onboarding/Success";
 import { AuthProvider } from "./lib/auth";
 import { ThemeProvider } from "./lib/theme";
+import { AppRoutes } from "./app/routes";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -73,6 +74,7 @@ export default function App() {
           <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/contact" element={<PublicContactPage />} />
           <Route path="/about" element={<AboutPage />} />
+          {AppRoutes()}
           <Route path="/onboarding" element={<OnboardingIndex />} />
           <Route path="/onboarding/account" element={<AccountPage />} />
           <Route path="/onboarding/genesis" element={<GenesisPage />} />

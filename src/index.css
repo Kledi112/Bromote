@@ -489,6 +489,114 @@ body {
   }
 }
 
+/* ================================================================
+   BROMOTE PRODUCT APP (/app) — light marketplace surface.
+   Scoped under .app-shell so the marketing site is untouched.
+   Palette: #22396F depth, #00C6C1 action, #A8AABC balance.
+   ================================================================ */
+.app-shell {
+  background: #ffffff;
+  color: #22396f;
+  min-height: 100dvh;
+}
+
+.app-shell ::selection {
+  background: rgba(0, 198, 193, 0.3);
+  color: #22396f;
+}
+
+.app-hscroll {
+  scrollbar-width: none;
+}
+.app-hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.app-row:hover {
+  border-color: rgba(0, 198, 193, 0.45);
+  box-shadow: 0 6px 24px rgba(34, 57, 111, 0.08);
+}
+.app-row .app-cta {
+  opacity: 0.92;
+}
+.app-row:hover .app-cta {
+  opacity: 1;
+}
+
+.app-cta {
+  box-shadow: 0 1px 2px rgba(34, 57, 111, 0.18);
+}
+.app-cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.app-cta:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.app-bar {
+  transition: width 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.app-modal {
+  animation: appFade 0.18s ease-out;
+}
+.app-modal-card {
+  animation: appRise 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes appFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes appRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) {
+  .app-modal-card {
+    animation-name: appSheet;
+  }
+}
+@keyframes appSheet {
+  from { opacity: 0.4; transform: translateY(48px); }
+  to { opacity: 1; transform: none; }
+}
+
+.app-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, #00c6c1 var(--fill, 50%), rgba(34, 57, 111, 0.12) var(--fill, 50%));
+  outline-offset: 4px;
+}
+.app-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #22396f;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 6px rgba(34, 57, 111, 0.35);
+  cursor: pointer;
+}
+.app-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #22396f;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 6px rgba(34, 57, 111, 0.35);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-modal, .app-modal-card, .app-bar, .app-cta, .app-row {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* ---------- legal reading pages ---------- */
 /* Restrained article typography. Left-aligned body, comfortable measure,
    same Bromote tokens. No gradients, glow, or decorative treatment. */
