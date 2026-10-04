@@ -13,6 +13,7 @@ import {
   type SortKey,
 } from "./data";
 import { ReviewModal } from "./review-modal";
+import { CreditToken } from "../components/CreditToken";
 
 function Logo({ c }: { c: Campaign }) {
   return (
@@ -90,7 +91,7 @@ export function PromotionRow({
       {/* reward — most important */}
       <div className="col-span-2 pl-[56px] sm:col-span-1 sm:pl-0">
         <p className="text-[17px] font-extrabold tabular-nums text-[#22396F]">
-          <span aria-hidden="true" className="mr-1 text-[#00A8A4]">⚡</span>
+          <span className="mr-1 inline-flex"><CreditToken size={15} /></span>
           {c.rewardPer1k}
         </p>
         <p className="text-[11.5px] font-medium leading-tight text-[#22396F]/55">credits / 1K views</p>
@@ -272,8 +273,8 @@ export function DiscoverPage() {
                   {b.handle.replace("@", "").slice(0, 1).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-[#22396F]/80">{b.handle}</span>
-                <span className="text-[13px] font-extrabold tabular-nums text-[#22396F]">
-                  <span aria-hidden="true" className="mr-0.5 text-[#00A8A4]">⚡</span>
+                <span className="flex items-center gap-1 text-[13px] font-extrabold tabular-nums text-[#22396F]">
+                  <CreditToken size={13} />
                   {fmtCompact(b.earned)}
                 </span>
               </li>

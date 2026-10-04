@@ -12,6 +12,7 @@ import {
   Zap,
 } from "lucide-react";
 import { BromoteMark } from "../components/Logo";
+import { CreditToken } from "../components/CreditToken";
 import { useAuth } from "../lib/auth";
 import { CAMPAIGNS, MOCK_USER } from "./data";
 
@@ -153,7 +154,7 @@ export function AppShell() {
                   {c.handle} · {c.category}
                 </span>
               </span>
-              <span className="text-[12px] font-bold tabular-nums text-[#00A8A4]">⚡ {c.rewardPer1k}/1K</span>
+              <span className="flex items-center gap-1 text-[12px] font-bold tabular-nums text-[#22396F]"><CreditToken size={13} /> {c.rewardPer1k}/1K</span>
             </button>
           ))}
         </div>
@@ -181,7 +182,7 @@ export function AppShell() {
               aria-label={`Credit balance ${credits.toLocaleString()} credits. Open credits.`}
               className="flex items-center gap-1.5 rounded-full border border-[#22396F]/15 bg-white px-3 py-1.5 text-[13.5px] font-bold tabular-nums text-[#22396F] transition hover:border-[#00C6C1]/60"
             >
-              <Zap className="h-3.5 w-3.5 text-[#00A8A4]" aria-hidden="true" />
+              <CreditToken size={16} />
               {credits.toLocaleString()}
             </button>
             <div className="relative" ref={menuRef}>

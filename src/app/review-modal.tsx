@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { earningsForViews, fmtCompact, fmtInt, type Campaign } from "./data";
+import { CreditToken } from "../components/CreditToken";
 
 type Phase = "review" | "tracking";
 
@@ -67,8 +68,8 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
             <div className="mt-5 grid grid-cols-3 gap-2.5">
               <div className="rounded-2xl border border-[#22396F]/10 bg-white px-3 py-3 text-center">
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#22396F]/45">Reward</p>
-                <p className="mt-1 text-[19px] font-extrabold tabular-nums text-[#22396F]">
-                  <span className="text-[#00A8A4]">⚡</span> {c.rewardPer1k}
+                <p className="mt-1 flex items-center justify-center gap-1.5 text-[19px] font-extrabold tabular-nums text-[#22396F]">
+                  <CreditToken size={17} /> {c.rewardPer1k}
                 </p>
                 <p className="text-[11px] font-medium text-[#22396F]/55">per 1K verified views</p>
               </div>
@@ -160,7 +161,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
                   <p key={e.views} className="flex items-center justify-between text-[13.5px] font-semibold tabular-nums">
                     <span className="text-[#22396F]/75">{fmtInt(e.views)} views</span>
                     <span aria-hidden="true" className="text-[#22396F]/30">→</span>
-                    <span className="font-extrabold text-[#00A8A4]">⚡ {fmtInt(e.earn)} credits</span>
+                    <span className="flex items-center gap-1.5 font-extrabold text-[#22396F]"><CreditToken size={14} /> {fmtInt(e.earn)} credits</span>
                   </p>
                 ))}
               </div>
@@ -195,13 +196,13 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
               </p>
               <div className="mx-auto mt-4 flex max-w-[360px] items-center justify-between text-[12.5px] font-semibold tabular-nums text-[#22396F]/70">
                 <span>Views: <strong className="text-[#22396F]">0</strong> <em className="font-medium not-italic text-[#B08A2E]">· processing</em></span>
-                <span>Earned: <strong className="text-[#22396F]">⚡ 0</strong></span>
+                <span className="flex items-center gap-1.5">Earned: <strong className="flex items-center gap-1 text-[#22396F]"><CreditToken size={14} /> 0</strong></span>
               </div>
               <div className="mx-auto mt-2 h-1.5 w-full max-w-[360px] overflow-hidden rounded-full bg-[#22396F]/10">
                 <div className="app-bar h-full w-1/4 rounded-full bg-[#00C6C1]" />
               </div>
               <p className="mx-auto mt-3 max-w-[380px] text-[12.5px] leading-relaxed text-[#22396F]/60">
-                At {c.rewardPer1k} credits / 1K views, your first 1,000 verified views earn ⚡ {c.rewardPer1k}.
+                At {c.rewardPer1k} credits / 1K views, your first 1,000 verified views earn <strong className="inline-flex items-center gap-1"><CreditToken size={13} /> {c.rewardPer1k}</strong>.
                 Watch it grow in <strong>Earnings</strong>.
               </p>
             </div>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { CreditToken } from "../components/CreditToken";
 import {
   CAMPAIGNS,
   MOCK_USER,
@@ -11,7 +12,7 @@ import {
 } from "./data";
 
 /* shared bits */
-function PageHead({ kicker, title, lede }: { kicker: string; title: string; lede: string }) {
+function PageHead({ kicker, title, lede }: { kicker: string; title: string; lede: React.ReactNode }) {
   return (
     <div className="max-w-[720px]">
       <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#22396F]/45">{kicker}</p>
@@ -69,7 +70,7 @@ export function CreatePage() {
       <div className="mx-auto max-w-[560px] rounded-3xl border border-[#22396F]/10 bg-white p-8 text-center">
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#22396F]/45">Confirm launch</p>
         <p className="mt-3 text-[16px] text-[#22396F]/75">
-          You're about to allocate <strong className="text-[22px] font-extrabold text-[#22396F]">⚡ {fmtInt(allocated)}</strong>
+          You're about to allocate <strong className="inline-flex items-center gap-2 text-[22px] font-extrabold text-[#22396F]"><CreditToken size={20} /> {fmtInt(allocated)}</strong>
           <br />
           to <strong className="text-[#22396F]">{product || "your promotion"}</strong>.
         </p>
@@ -126,7 +127,7 @@ export function CreatePage() {
 
           <section className="rounded-2xl border border-[#22396F]/10 bg-white p-5 sm:p-6" aria-label="Credit budget">
             <h2 className="text-[13px] font-extrabold uppercase tracking-[0.12em] text-[#22396F]">3 · Credit budget</h2>
-            <p className="mt-1.5 text-[13px] text-[#22396F]/60">Available: <strong className="text-[#22396F]">⚡ {fmtInt(MOCK_USER.available)}</strong> · min 100</p>
+            <p className="mt-1.5 text-[13px] text-[#22396F]/60">Available: <strong className="inline-flex items-center gap-1 text-[#22396F]"><CreditToken size={14} /> {fmtInt(MOCK_USER.available)}</strong> · min 100</p>
             <input
               type="range" min={100} max={MOCK_USER.available} step={50} value={allocated}
               onChange={(e) => setAllocated(Number(e.target.value))}
@@ -135,7 +136,7 @@ export function CreatePage() {
               style={{ ["--fill" as string]: `${((allocated - 100) / (MOCK_USER.available - 100)) * 100}%` } as React.CSSProperties}
             />
             <div className="mt-2 flex items-center justify-between rounded-xl border border-[#22396F]/10 bg-white px-4 py-3 text-[14px] font-bold tabular-nums text-[#22396F]">
-              <span>Allocated: <span className="text-[#00A8A4]">⚡ {fmtInt(allocated)}</span></span>
+              <span className="flex items-center gap-1.5">Allocated: <span className="flex items-center gap-1"><CreditToken size={14} /> {fmtInt(allocated)}</span></span>
               <span className="font-medium text-[#22396F]/60">Remaining: {fmtInt(remaining)}</span>
             </div>
 
@@ -152,7 +153,7 @@ export function CreatePage() {
               ].map((r) => (
                 <div key={r.v} className="rounded-xl border border-[#22396F]/10 bg-white px-2 py-2.5">
                   <p className="text-[12px] font-extrabold tabular-nums text-[#22396F]">{r.max ? "≈" : ""}{fmtCompact(r.v)}{r.max ? " max" : ""}</p>
-                  <p className="text-[11.5px] font-bold tabular-nums text-[#00A8A4]">⚡ {fmtInt(r.e)}</p>
+                  <p className="flex items-center justify-center gap-1 text-[11.5px] font-bold tabular-nums text-[#22396F]"><CreditToken size={12} /> {fmtInt(r.e)}</p>
                 </div>
               ))}
             </div>
@@ -175,14 +176,14 @@ export function CreatePage() {
             </div>
             <p className="mt-2 truncate text-[13px] text-[#22396F]/65">{blurb}</p>
             <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-              <div className="rounded-xl border border-[#22396F]/10 bg-white py-2.5"><p className="text-[15px] font-extrabold tabular-nums text-[#22396F]">⚡ {rate}</p><p className="text-[11px] text-[#22396F]/55">/ 1K views</p></div>
+              <div className="rounded-xl border border-[#22396F]/10 bg-white py-2.5"><p className="flex items-center justify-center gap-1.5 text-[15px] font-extrabold tabular-nums text-[#22396F]"><CreditToken size={14} /> {rate}</p><p className="text-[11px] text-[#22396F]/55">/ 1K views</p></div>
               <div className="rounded-xl border border-[#22396F]/10 bg-white py-2.5"><p className="text-[15px] font-extrabold tabular-nums text-[#22396F]">{fmtCompact(allocated)}</p><p className="text-[11px] text-[#22396F]/55">credits pooled</p></div>
             </div>
             <div className="mt-3 rounded-xl border border-[#22396F]/10 p-3">
               <p className="text-[12.5px] leading-relaxed text-[#0f1419]">{content || "Your X post preview appears here."}</p>
             </div>
             <dl className="mt-3 space-y-1.5 border-t border-[#22396F]/8 pt-3 text-[12.5px] font-semibold tabular-nums text-[#22396F]/70">
-              <div className="flex justify-between"><dt>Allocated</dt><dd className="text-[#22396F]">⚡ {fmtInt(allocated)}</dd></div>
+              <div className="flex justify-between"><dt>Allocated</dt><dd className="flex items-center gap-1 text-[#22396F]"><CreditToken size={13} /> {fmtInt(allocated)}</dd></div>
               <div className="flex justify-between"><dt>Reward rate</dt><dd className="text-[#22396F]">{rate} / 1K</dd></div>
               <div className="flex justify-between"><dt>Max rewarded views</dt><dd className="text-[#22396F]">{fmtCompact(maxViews)}</dd></div>
             </dl>
@@ -210,7 +211,7 @@ export function CreditsPage() {
       <PageHead kicker="Credits" title="Your credit balance." lede="Earn from verified performance. Lock credits into your own campaigns. Locked credits aren't lost — they're committed to reward pools." />
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
         {[
-          { l: "Available credits", v: `⚡ ${fmtInt(MOCK_USER.available)}`, hot: true },
+          { l: "Available credits", v: (<span className="inline-flex items-center gap-1.5"><CreditToken size={18} /> {fmtInt(MOCK_USER.available)}</span>), hot: true },
           { l: "Earned this month", v: `+${fmtInt(MOCK_USER.earnedMonth)}` },
           { l: "Locked in promotions", v: fmtInt(MOCK_USER.locked) },
           { l: "Total earned", v: fmtInt(MOCK_USER.earnedTotal) },
@@ -238,7 +239,7 @@ export function CreditsPage() {
       </ol>
       <div className="mt-4 rounded-2xl border border-[#22396F]/10 bg-white p-4">
         <p className="text-[13px] font-bold text-[#22396F]">Earnings transparency — Loopsend · 30 / 1K</p>
-        <p className="mt-1 text-[13px] text-[#22396F]/65">18,400 verified views → <strong className="text-[#22396F]">⚡ 552 earned</strong>. Every credit traces to verified attention.</p>
+        <p className="mt-1 text-[13px] text-[#22396F]/65">18,400 verified views → <strong className="inline-flex items-center gap-1 text-[#22396F]"><CreditToken size={13} /> 552 earned</strong>. Every credit traces to verified attention.</p>
       </div>
     </>
   );
@@ -262,7 +263,7 @@ export function MinePage() {
               <span className="text-[13px] tabular-nums text-[#22396F]/70"><strong className="text-[#22396F]">{fmtInt(c.remaining)}</strong> / {fmtInt(c.allocated)} left</span>
               <span className="text-[13px] tabular-nums text-[#22396F]/70"><strong className="text-[#22396F]">{fmtCompact(c.views)}</strong> views</span>
               <span className="text-[13px] tabular-nums text-[#22396F]/70"><strong className="text-[#22396F]">{c.bromoters}</strong> Bromoters</span>
-              <span className="text-[13px] font-bold tabular-nums text-[#009E8F]">⚡ {fmtInt(dist)} distributed →</span>
+              <span className="flex items-center gap-1.5 text-[13px] font-bold tabular-nums text-[#009E8F]"><CreditToken size={13} /> {fmtInt(dist)} distributed →</span>
             </Link>
           );
         })}
@@ -280,7 +281,7 @@ export function MinePage() {
               <span className="w-5 text-[12px] font-bold text-[#22396F]/35">{i + 1}</span>
               <span className="flex-1 text-[13.5px] font-bold text-[#22396F]">{r.h}</span>
               <span className="text-[12.5px] tabular-nums text-[#22396F]/60">{fmtInt(r.v)} views</span>
-              <span className="w-24 text-right text-[13px] font-extrabold tabular-nums text-[#22396F]">⚡ {fmtInt(r.e)}</span>
+              <span className="flex w-24 items-center justify-end gap-1 text-[13px] font-extrabold tabular-nums text-[#22396F]"><CreditToken size={13} /> {fmtInt(r.e)}</span>
             </li>
           ))}
         </ol>
@@ -299,7 +300,7 @@ export function EarningsPage() {
   const total = useMemo(() => EARNINGS.reduce((a, e) => a + e.e, 0), []);
   return wrap(
     <>
-      <PageHead kicker="Earnings" title="Performance you generated." lede={`⚡ ${fmtInt(total)} earned across ${EARNINGS.length} campaigns. Views verify before credits unlock — processing views aren't final yet.`} />
+      <PageHead kicker="Earnings" title="Performance you generated." lede={<><span className="inline-flex items-center gap-1 font-bold text-[#22396F]"><CreditToken size={14} /> {fmtInt(total)}</span> earned across {EARNINGS.length} campaigns. Views verify before credits unlock — processing views aren't final yet.</>} />
       <div className="mt-6 flex flex-col gap-3">
         {EARNINGS.map((e) => (
           <div key={e.p} className="grid gap-1.5 rounded-2xl border border-[#22396F]/10 bg-white px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center sm:gap-6">
@@ -309,7 +310,7 @@ export function EarningsPage() {
             </span>
             <span className="text-[13.5px] tabular-nums text-[#22396F]/70"><strong className="text-[#22396F]">{fmtInt(e.v)}</strong> views</span>
             <span className="text-[13.5px] tabular-nums text-[#22396F]/70">{e.r} / 1K</span>
-            <span className="text-[15px] font-extrabold tabular-nums text-[#009E8F]">⚡ {fmtInt(e.e)}</span>
+            <span className="flex items-center gap-1.5 text-[15px] font-extrabold tabular-nums text-[#009E8F]"><CreditToken size={14} /> {fmtInt(e.e)}</span>
           </div>
         ))}
       </div>
@@ -335,7 +336,7 @@ export function LeaderboardPage() {
             <span className="text-[13px] font-extrabold tabular-nums text-[#22396F]/35">{i + 1}</span>
             <span className="truncate text-[14px] font-bold text-[#22396F]">{r.h}{r.h === "@kledi" && <span className="ml-2 rounded-full border border-[#00C6C1]/50 bg-white px-2 py-0.5 text-[10.5px] font-bold uppercase">You</span>}</span>
             <span className="text-[12.5px] tabular-nums text-[#22396F]/55">{fmtCompact(r.v)} views</span>
-            <span className="text-[13.5px] font-extrabold tabular-nums text-[#22396F]">⚡ {fmtInt(r.e)}</span>
+            <span className="flex items-center gap-1.5 text-[13.5px] font-extrabold tabular-nums text-[#22396F]"><CreditToken size={13} /> {fmtInt(r.e)}</span>
           </li>
         ))}
       </ol>
@@ -379,7 +380,7 @@ export function TopBromotersCard() {
           <li key={b.handle} className="flex items-center gap-2.5 border-t border-[#22396F]/6 py-2.5 first:border-0">
             <span className="w-4 text-[12px] font-bold text-[#22396F]/35">{i + 1}</span>
             <span className="flex-1 truncate text-[13px] font-semibold text-[#22396F]/80">{b.handle}</span>
-            <span className="text-[13px] font-extrabold tabular-nums text-[#22396F]">⚡ {fmtCompact(b.earned)}</span>
+            <span className="flex items-center gap-1.5 text-[13px] font-extrabold tabular-nums text-[#22396F]"><CreditToken size={13} /> {fmtCompact(b.earned)}</span>
           </li>
         ))}
       </ol>

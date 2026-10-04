@@ -19,11 +19,11 @@ import {
   PreviewSuccess,
   PreviewVerify,
 } from "./pages/onboarding/Preview";
-import { AccountPage } from "./pages/onboarding/Account";
-import { GenesisPage } from "./pages/onboarding/Genesis";
+import { AccountPage } from "./pages/onboarding/Account";import { GenesisPage } from "./pages/onboarding/Genesis";
 import { VerifyPage } from "./pages/onboarding/Verify";
 import { SkippedPage } from "./pages/onboarding/Skipped";
 import { ContactPage } from "./pages/onboarding/Contact";
+import { TokenPreviewPage } from "./pages/preview/Token";
 import { SuccessPage } from "./pages/onboarding/Success";
 import { AuthProvider } from "./lib/auth";
 import { ThemeProvider } from "./lib/theme";
@@ -90,6 +90,7 @@ export default function App() {
           <Route path="/preview/onboarding/success" element={<PreviewSuccess />} />
           <Route path="/preview/onboarding/skipped" element={<PreviewSkipped />} />
           <Route path="/preview/onboarding/contact" element={<PreviewContact />} />
+          <Route path="/preview/token" element={<TokenPreviewPage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </AuthProvider>
