@@ -123,11 +123,11 @@ export function AppShell() {
         onFocus={() => setSearchFocus(true)}
         placeholder="Search products, founders, handles…"
         aria-label="Search campaigns, products, founders"
-        className="w-full rounded-xl border border-[#22396F]/15 bg-white py-2 pl-9 pr-16 text-[13.5px] text-[#22396F] placeholder:text-[#22396F]/40 focus:border-[#00C6C1] focus:outline-none"
+        className="w-full rounded-[10px] border border-[#E2E6ED] bg-white py-[7px] pl-9 pr-16 text-[13px] text-[#22396F] placeholder:text-[#22396F]/40 focus:border-[#00C6C1] focus:outline-none"
       />
       <kbd
         aria-hidden="true"
-        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-[#22396F]/15 bg-white px-1.5 py-0.5 text-[10.5px] font-bold text-[#22396F]/45"
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-[#E7EAF0] bg-[#F7F8FA] px-1.5 py-0.5 text-[10px] font-semibold text-[#22396F]/40"
       >
         Ctrl K
       </kbd>
@@ -163,9 +163,9 @@ export function AppShell() {
   );
 
   return (
-    <div className="app-shell flex min-h-dvh flex-col">
+    <div className="app-shell flex min-h-dvh flex-col" data-rail={collapsed ? "collapsed" : "expanded"}>
       {/* ---------- top bar: logo · search · credits + profile ---------- */}
-      <header className="sticky top-0 z-40 border-b border-[#22396F]/10 bg-white/92 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#E4E7ED] bg-white/95 backdrop-blur-md">
         <div className="flex h-14 items-center gap-3 px-4 sm:gap-4 sm:px-5">
           <Link to="/app" aria-label="Bromote app home" className="flex shrink-0 items-center gap-2">
             <BromoteMark className="h-6 w-6" />
@@ -180,9 +180,9 @@ export function AppShell() {
               type="button"
               onClick={() => navigate("/app/credits")}
               aria-label={`Credit balance ${credits.toLocaleString()} credits. Open credits.`}
-              className="flex items-center gap-1.5 rounded-full border border-[#22396F]/15 bg-white px-3 py-1.5 text-[13.5px] font-bold tabular-nums text-[#22396F] transition hover:border-[#00C6C1]/60"
+              className="flex items-center gap-1.5 rounded-lg border border-[#E2E6ED] bg-white px-2.5 py-1 text-[13px] font-bold tabular-nums text-[#22396F] transition-colors duration-150 hover:border-[#C9D0DC]"
             >
-              <CreditToken size={16} />
+              <CreditToken size={14} />
               {credits.toLocaleString()}
             </button>
             <div className="relative" ref={menuRef}>
@@ -220,7 +220,7 @@ export function AppShell() {
         {/* ---------- left rail ---------- */}
         <aside
           aria-label="Product navigation"
-          className={`sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col border-r border-[#22396F]/10 bg-white transition-[width] duration-200 lg:flex ${
+          className={`sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col border-r border-[#E4E7ED] bg-white transition-[width] duration-200 lg:flex ${
             collapsed ? "w-[68px]" : "w-[228px]"
           }`}
         >
@@ -229,7 +229,7 @@ export function AppShell() {
             <Link
               to="/app/profile"
               title={collapsed ? `${name} ${handle}` : undefined}
-              className={`flex items-center gap-2.5 rounded-xl border border-transparent px-2 py-2 transition hover:border-[#22396F]/15 ${collapsed ? "justify-center" : ""}`}
+              className={`flex items-center gap-2.5 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-[#F4F6F9] ${collapsed ? "justify-center" : ""}`}
             >
               <Avatar hue={MOCK_USER.avatarHue} label={handle} size={30} />
               {!collapsed && (
@@ -255,16 +255,16 @@ export function AppShell() {
                   end={item.end}
                   title={collapsed ? item.label : undefined}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl border px-2.5 py-2 text-[13.5px] font-semibold transition ${
+                    `flex items-center gap-3 rounded-lg px-2.5 py-[7px] text-[13.5px] transition-colors duration-150 ${
                       collapsed ? "justify-center px-0" : ""
                     } ${
                       isActive
-                        ? "border-[#22396F]/25 text-[#22396F]"
-                        : "border-transparent text-[#22396F]/60 hover:border-[#22396F]/15 hover:text-[#22396F]"
+                        ? "bg-[#EDF0F6] font-semibold text-[#22396F]"
+                        : "font-medium text-[#5A6B8C] hover:bg-[#F4F6F9] hover:text-[#22396F]"
                     }`
                   }
                 >
-                  <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  <item.icon className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </NavLink>
               ))}
@@ -272,18 +272,18 @@ export function AppShell() {
           </div>
 
           {/* bottom: settings + collapse */}
-          <div className={`flex items-center border-t border-[#22396F]/8 p-2.5 ${collapsed ? "flex-col gap-1" : "justify-between"}`}>
+          <div className={`flex items-center border-t border-[#ECEFF3] p-2.5 ${collapsed ? "flex-col gap-1" : "justify-between"}`}>
             <NavLink
               to="/app/profile"
               title="Settings"
               aria-label="Settings"
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl border px-2.5 py-2 text-[13.5px] font-semibold transition ${
+                `flex items-center gap-3 rounded-lg px-2.5 py-[7px] text-[13.5px] transition-colors duration-150 ${
                   collapsed ? "justify-center px-0" : ""
-                } ${isActive ? "border-[#22396F]/25 text-[#22396F]" : "border-transparent text-[#22396F]/60 hover:border-[#22396F]/15 hover:text-[#22396F]"}`
+                } ${isActive ? "bg-[#EDF0F6] font-semibold text-[#22396F]" : "font-medium text-[#5A6B8C] hover:bg-[#F4F6F9] hover:text-[#22396F]"}`
               }
             >
-              <Settings className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+              <Settings className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
               {!collapsed && <span>Settings</span>}
             </NavLink>
             <button
@@ -292,7 +292,7 @@ export function AppShell() {
               aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
               aria-expanded={!collapsed}
               title={collapsed ? "Expand" : "Collapse"}
-              className="flex items-center justify-center rounded-xl border border-transparent p-2 text-[#22396F]/50 transition hover:border-[#22396F]/15 hover:text-[#22396F]"
+              className="flex items-center justify-center rounded-lg p-2 text-[#5A6B8C] transition-colors duration-150 hover:bg-[#F4F6F9] hover:text-[#22396F]"
             >
               <PanelLeft
                 className={`h-[18px] w-[18px] transition-transform ${collapsed ? "-scale-x-100" : ""}`}
@@ -309,7 +309,7 @@ export function AppShell() {
       </div>
 
       {/* ---------- mobile bottom tab bar ---------- */}
-      <nav aria-label="Product navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[#22396F]/10 bg-white/95 backdrop-blur-md lg:hidden">
+      <nav aria-label="Product navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E4E7ED] bg-white/95 backdrop-blur-md lg:hidden">
         <div className="grid grid-cols-5 px-2 pb-[env(safe-area-inset-bottom)]">
           {MOBILE_NAV.map((item) => (
             <NavLink

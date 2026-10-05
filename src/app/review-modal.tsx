@@ -34,13 +34,13 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="app-modal-card max-h-[94dvh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl sm:p-7">
+      <div className="app-modal-card max-h-[94dvh] w-full max-w-[560px] overflow-y-auto rounded-t-2xl bg-white p-6 shadow-[0_24px_64px_rgba(16,27,61,0.18)] sm:rounded-2xl sm:p-7">
         {/* header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="flex h-12 w-12 items-center justify-center rounded-2xl text-[22px] font-black text-white"
+              className="flex h-12 w-12 items-center justify-center rounded-[10px] text-[22px] font-black text-white"
               style={{ background: `linear-gradient(135deg, hsl(${c.logoHue} 60% 55%), hsl(${c.logoHue} 65% 40%))` }}
             >
               {c.logoGlyph}
@@ -66,19 +66,19 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
           <>
             {/* mechanics */}
             <div className="mt-5 grid grid-cols-3 gap-2.5">
-              <div className="rounded-2xl border border-[#22396F]/10 bg-white px-3 py-3 text-center">
+              <div className="rounded-[10px] border border-[#E4E8EF] bg-white px-3 py-3 text-center">
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#22396F]/45">Reward</p>
                 <p className="mt-1 flex items-center justify-center gap-1.5 text-[19px] font-extrabold tabular-nums text-[#22396F]">
                   <CreditToken size={17} /> {c.rewardPer1k}
                 </p>
                 <p className="text-[11px] font-medium text-[#22396F]/55">per 1K verified views</p>
               </div>
-              <div className="rounded-2xl border border-[#22396F]/10 bg-white px-3 py-3 text-center">
+              <div className="rounded-[10px] border border-[#E4E8EF] bg-white px-3 py-3 text-center">
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#22396F]/45">Pool left</p>
                 <p className="mt-1 text-[19px] font-extrabold tabular-nums text-[#22396F]">{fmtCompact(c.remaining)}</p>
                 <p className="text-[11px] font-medium text-[#22396F]/55">of {fmtCompact(c.allocated)} credits</p>
               </div>
-              <div className="rounded-2xl border border-[#22396F]/10 bg-white px-3 py-3 text-center">
+              <div className="rounded-[10px] border border-[#E4E8EF] bg-white px-3 py-3 text-center">
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#22396F]/45">Traction</p>
                 <p className="mt-1 text-[19px] font-extrabold tabular-nums text-[#22396F]">{fmtCompact(c.views)}</p>
                 <p className="text-[11px] font-medium text-[#22396F]/55">{c.bromoters} Bromoters</p>
@@ -87,7 +87,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
 
             <div className="mt-3">
               <div
-                className="h-1.5 w-full overflow-hidden rounded-full bg-[#22396F]/10"
+                className="h-1 w-full overflow-hidden rounded-full bg-[#E8EBF1]"
                 role="progressbar"
                 aria-valuenow={Math.round(poolPct)}
                 aria-valuemin={0}
@@ -103,7 +103,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
             </div>
 
             {/* top earner */}
-            <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#22396F]/10 px-4 py-3">
+            <div className="mt-4 flex items-center gap-3 rounded-[10px] border border-[#E4E8EF] px-4 py-3">
               <span
                 aria-hidden="true"
                 className="flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-bold text-white"
@@ -126,7 +126,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
             <p className="mt-5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#22396F]/45">
               Content to distribute
             </p>
-            <div className="mt-2 rounded-2xl border border-[#22396F]/12 bg-white p-4 shadow-[0_2px_12px_rgba(34,57,111,0.06)]">
+            <div className="mt-2 rounded-[10px] border border-[#E4E8EF] bg-white p-4">
               <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
@@ -152,7 +152,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
             </div>
 
             {/* earnings math */}
-            <div className="mt-4 rounded-2xl border border-[#22396F]/15 bg-white p-4">
+            <div className="mt-4 rounded-[10px] border border-[#E4E8EF] bg-white p-4">
               <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#22396F]/50">
                 Earn based on verified views
               </p>
@@ -174,13 +174,13 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
             <div className="mt-5 flex gap-2.5">
               <button
                 onClick={onClose}
-                className="rounded-xl border border-[#22396F]/15 px-5 py-3 text-[14px] font-bold text-[#22396F]/70 transition hover:border-[#22396F]/40"
+                className="rounded-lg border border-[#E2E6ED] px-5 py-2.5 text-[13.5px] font-semibold text-[#5A6B8C] transition-colors duration-150 hover:border-[#C2CAD7] hover:text-[#22396F]"
               >
                 Cancel
               </button>
               <button
                 onClick={() => setPhase("tracking")}
-                className="app-cta flex-1 rounded-xl bg-[#00C6C1] px-5 py-3 text-[14.5px] font-extrabold text-[#22396F] transition hover:brightness-[1.07]"
+                className="app-cta flex-1 rounded-lg bg-[#00C6C1] px-5 py-2.5 text-[14px] font-bold text-[#22396F] transition-colors duration-150 hover:bg-[#06B3AE] active:bg-[#049E99]"
               >
                 Promote on X →
               </button>
@@ -189,7 +189,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
         ) : (
           /* post-click: tracking state — explicitly NOT a payout */
           <div className="mt-5">
-            <div className="rounded-2xl border border-[#00C6C1]/50 bg-white p-5 text-center">
+            <div className="rounded-[10px] border border-[#C9E9E7] bg-white p-5 text-center">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#009E8F]">Promotion started</p>
               <p className="mx-auto mt-2 max-w-[380px] text-[14.5px] font-bold leading-snug text-[#22396F]">
                 Your promotion is being tracked. Credits unlock as verified views come in.
@@ -198,7 +198,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
                 <span>Views: <strong className="text-[#22396F]">0</strong> <em className="font-medium not-italic text-[#B08A2E]">· processing</em></span>
                 <span className="flex items-center gap-1.5">Earned: <strong className="flex items-center gap-1 text-[#22396F]"><CreditToken size={14} /> 0</strong></span>
               </div>
-              <div className="mx-auto mt-2 h-1.5 w-full max-w-[360px] overflow-hidden rounded-full bg-[#22396F]/10">
+              <div className="mx-auto mt-2 h-1 w-full max-w-[360px] overflow-hidden rounded-full bg-[#E8EBF1]">
                 <div className="app-bar h-full w-1/4 rounded-full bg-[#00C6C1]" />
               </div>
               <p className="mx-auto mt-3 max-w-[380px] text-[12.5px] leading-relaxed text-[#22396F]/60">
@@ -209,7 +209,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
             <div className="mt-4 flex gap-2.5">
               <button
                 onClick={onClose}
-                className="flex-1 rounded-xl border border-[#22396F]/15 px-5 py-3 text-[14px] font-bold text-[#22396F]/70 transition hover:border-[#22396F]/40"
+                className="flex-1 rounded-lg border border-[#E2E6ED] px-5 py-2.5 text-[13.5px] font-semibold text-[#5A6B8C] transition-colors duration-150 hover:border-[#C2CAD7] hover:text-[#22396F]"
               >
                 Back to Discover
               </button>
@@ -217,7 +217,7 @@ export function ReviewModal({ campaign: c, onClose }: { campaign: Campaign; onCl
                 href={`https://x.com/intent/post?text=${encodeURIComponent(`${c.product} ${c.tagline} ${c.handle}`)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="app-cta flex-1 rounded-xl bg-[#22396F] px-5 py-3 text-center text-[14px] font-extrabold text-white transition hover:brightness-125"
+                className="app-cta flex-1 rounded-lg bg-[#22396F] px-5 py-2.5 text-center text-[13.5px] font-bold text-white transition-colors duration-150 hover:bg-[#1B2E5C]"
               >
                 Open X ↗
               </a>
